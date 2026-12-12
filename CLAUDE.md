@@ -1,0 +1,30 @@
+# Jogos Antigos
+
+Recriar 3 jogos clássicos de ~20 anos atrás, **fiéis ao original**: **Pinball** (estilo Space Cadet do
+Windows), **Pac-Man** e **Paciência**. Pedido do Fabio em 12/12/2026. **Leia o `PLANO.md` primeiro.**
+
+## Como falar com o Fabio
+- Ele é leigo em programação. Português simples, **um passo de cada vez**, sempre o **link completo** da página.
+- **Usabilidade em primeiro lugar**: poucos cliques, telas simples, **tem que funcionar bem no celular** e no Mac.
+- Ele manda fotos da tela pelo iPhone (Controle Remoto). Mostre o visual (print) antes de seguir; rascunho feio é reprovado.
+- Nunca digitar senhas, criar contas, nem mostrar chaves. Não instalar nada sem o "sim" dele.
+- Commit e push automáticos ao GitHub depois de conferir que funciona (nunca chaves/.env). O repositório GitHub
+  ainda NÃO foi criado: perguntar ao Fabio antes de criar.
+
+## Por que este projeto existe
+Um jogo que eu montei antes para ele "ficou muito aquém", porque foi feito de cabeça, sem ver como o original
+funciona de verdade. Por isso o método abaixo é obrigatório.
+
+## Método (combinado em 12/12/2026)
+1. Para cada jogo, achar no GitHub uma versão **aberta e bem avaliada** e **conferir a licença**
+   (cuidado com AGPL/GPL; MIT/Apache/BSD são tranquilas).
+2. **Ler o código** para entender as regras reais: velocidade, pontuação, comportamento dos fantasmas, física da bola.
+3. **Construir do zero** (sem copiar código de programa comercial), com visual e jogabilidade parecidos.
+4. **Jogar de verdade** para testar antes de entregar e dizer com honestidade o que não deu para testar.
+
+## Primeira coisa a fazer
+Perguntar ao Fabio: **qual jogo meu ele achou "aquém" e o que faltou** (jogabilidade, som, gráficos?).
+Ele pode escolher por qual dos 3 jogos começar.
+
+## Ferramentas
+- Impeccable (design) está instalado no projeto `portfolio`; pode ser instalado aqui se ele quiser.
