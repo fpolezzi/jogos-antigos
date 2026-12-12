@@ -28,16 +28,20 @@ Decisões (12/12/2026):
   alvos 500–50.000; kickout 10.000–150.000; rampa 5.000; sink (buraco negro) 2.500–7.500.
 - Física em ~dois ciclos de 150 ms de timers; renderização desacoplada da física.
 
-## Pinball: estado em 12/12/2026
-- Arquivos: `pinball/engine.js` (física e regras), `pinball/index.html` (tela, sons, controles), `pinball/teste.js` (robô de teste).
-- Mesa própria: arco no topo, 3 raias, 3 bumpers (500→2000 pts, sobem de nível), 2 estilingues, alvos nas duas paredes,
-  2 buracos (Hiperespaço 10k/20k/50k/150k e Buraco Negro 2,5k/5k/7,5k), canaletas de entrada e saída, 2 flippers, mola com força,
-  multiplicador de bônus, 3 bolas, tilt, recorde salvo no aparelho. Sons sintetizados (nada para baixar).
-- Controles: celular = tocar metade esquerda/direita; mola = segurar embaixo à direita e soltar (toque rápido = lançamento forte).
-  Mac = ← →, Espaço, X e . para empurrar.
-- **Testado**: robô jogou 12 partidas completas sem travar, sem sair da mesa e sem erro de conta; achei e corrigi 2 defeitos
-  (bola quicando para sempre entre os estilingues; degrau entre guia e flipper que prendia a bola). Visto no navegador (Mac e formato celular).
-- **NÃO testado**: um humano jogando (o "peso" e a força dos flippers precisam do olhar do Fabio), som de verdade (sem ouvir),
-  iPhone real (desempenho e toque), vários dedos ao mesmo tempo.
-- Ideias futuras (só se o Fabio pedir): rampa, modo missão, bola extra, luzes de combo, música.
-- Teste: `node pinball/teste.js`.
+## Pinball: estado em 12/12/2026 (versão 2)
+- Arquivos: `pinball/engine.js` (física e regras), `pinball/index.html` (tela, sons, controles), `pinball/teste.js` e `pinball/teste-longo.js` (robôs de teste).
+- **Pedido do Fabio após jogar a v1** (12/12): mais efeitos no cenário, jogar com 2 bolas conforme o lugar onde a bola cai, e dificuldade
+  crescente com desafios. Feito na v2:
+  - **Multibola**: completar raias do topo, um grupo de alvos ou 20 bumpers "arma" o **Buraco Negro** (anel dourado + "MULTIBOLA!").
+    Bola que entra nele volta 2 bolas (3 a partir do nível 4), pontos x2, **Hiperespaço vira JACKPOT** (100 mil × nível). Bolas se chocam.
+  - **Desafios e níveis**: cada desafio concluído (bumpers, estilingues, raias, buracos, alvos, multibola, asteroide) dá 25 mil × nível e sobe o nível.
+    Por nível: gravidade +4,5%, flippers 1,5 px mais curtos (até 6 níveis), **asteroide móvel** a partir do nível 2. Cor do cenário muda a cada nível.
+  - **Efeitos**: estrelas piscando, estrela cadente, luzes correndo no arco, planeta pulsando, anéis de choque, raios entre bumpers,
+    fogos, aviso grande (NÍVEL / MULTIBOLA / JACKPOT / TILT), buracos em espiral, tremor de tela, rastro dourado na multibola.
+  - **Sons novos**: nível, multibola, jackpot, asteroide, bola perdida, multibola encerrada, multibola armada.
+- **Testado**: 12 partidas de robô normais + 6 partidas longas "imortais" (multibola, jackpot, asteroide e subida de nível aconteceram,
+  sem travar nem erro de conta). Visto no navegador (palhetas de cor dos níveis 2 e 3, 2 bolas, banners).
+- **NÃO testado**: humano jogando (equilíbrio da dificuldade: níveis podem estar fáceis/difíceis demais), som de verdade, iPhone real,
+  desempenho do celular com tantos efeitos (se ficar lento, reduzo os brilhos).
+- Ideias futuras (só se o Fabio pedir): rampa, bola extra, música, mais tipos de desafio, tabela de recordes.
+- Testes: `node pinball/teste.js` e `node pinball/teste-longo.js`.
