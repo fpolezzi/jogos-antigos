@@ -1,9 +1,34 @@
 # Plano: Jogos Antigos
 
-| Jogo | Referência a buscar | Licença conferida? | Estado |
+| Jogo | Referência | Licença conferida? | Estado |
 |---|---|---|---|
-| Pinball (Space Cadet) | a pesquisar no GitHub | não | não começado |
+| Pinball (Space Cadet) | `k4zmu2a/SpaceCadetPinball` (decompilação, 4.8 mil estrelas) | **Sim: MIT** (12/12/2026) | Referência lida; falta construir |
 | Pac-Man | a pesquisar no GitHub | não | não começado |
 | Paciência (Klondike) | a pesquisar no GitHub | não | não começado |
 
-Decisões: (nenhuma ainda). Anotar aqui a escolha de cada referência, a licença e o que foi testado.
+Decisões (12/12/2026):
+- Fabio escolheu começar pelo **Pinball**. O jogo antigo dele ficou aquém em **jogabilidade, som e gráficos** (os três).
+- A decompilação NÃO traz a mesa, as imagens nem os sons originais (isso é da Microsoft e vem do arquivo PINBALL.DAT,
+  que não está no repositório). Então: **física e regras fiéis ao código real; mesa, imagens e sons feitos do zero**,
+  inspirados no Space Cadet.
+
+## O que o código do Space Cadet ensina (para copiar o *jeito*, não o código)
+- **Bola**: velocidade máxima = 200 × raio. Em cada quadro ela anda em passos de **meio raio** (evita atravessar paredes).
+  Se a bola quase parou (<0,8) e o quadro é longo, limita o passo a 10 ms.
+- **Gravidade da mesa**: um vetor constante (mesa inclinada) **menos um atrito do ar** = `0,2 × velocidade`, com um
+  pequeno sorteio aleatório no lado X. Esse atrito é o que dá o "peso" de bola de verdade.
+- **Colisão (`basic_collision`)**: a bola reflete na parede com `elasticidade` e `suavidade` de cada peça; a velocidade
+  perde `(1 − elasticidade) × componente que bateu`. Peças ativas (bumper, plunger, kickback) somam um **impulso extra
+  (boost)** só se a batida passar de um limite (threshold).
+- **Flippers**: giram em tempo fixo entre o ângulo de repouso e o de ataque; quando a bola está em contato com o
+  flipper em movimento, ela recebe a velocidade da ponta (por isso a força depende de onde a bola bate).
+- **Plunger**: recuo de até 100 (força), com um sorteio de +10% no impulso na saída.
+- **Nudge/Tilt**: cada empurrão soma 4 por segundo; acima de 0,5 aparece o aviso, acima de 1,0 dá **TILT** e trava os flippers.
+- **Pontos de referência** (do `control.cpp`): bumpers 500/1000/1500/2000 (sobe de nível); rollover 500–20.000;
+  alvos 500–50.000; kickout 10.000–150.000; rampa 5.000; sink (buraco negro) 2.500–7.500.
+- Física em ~dois ciclos de 150 ms de timers; renderização desacoplada da física.
+
+## Próximo passo do Pinball
+1. Construir motor de física próprio (bola, paredes curvas, flippers, bumpers, plunger) em HTML/JS no celular e no Mac.
+2. Mesa original inspirada no Space Cadet (visual espacial, luzes, placar), sons sintetizados.
+3. Jogar de verdade (teste automático + print) antes de entregar.
