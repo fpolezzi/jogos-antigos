@@ -2,7 +2,7 @@
 
 | Jogo | Referência | Licença conferida? | Estado |
 |---|---|---|---|
-| Pinball (Space Cadet) | `k4zmu2a/SpaceCadetPinball` (decompilação, 4.8 mil estrelas) | **Sim: MIT** (12/12/2026) | Referência lida; falta construir |
+| Pinball (Space Cadet) | `k4zmu2a/SpaceCadetPinball` (decompilação, 4.8 mil estrelas) | **Sim: MIT** (12/12/2026) | **1ª versão jogável pronta** (`pinball/index.html`); falta afinar com o Fabio |
 | Pac-Man | a pesquisar no GitHub | não | não começado |
 | Paciência (Klondike) | a pesquisar no GitHub | não | não começado |
 
@@ -28,7 +28,16 @@ Decisões (12/12/2026):
   alvos 500–50.000; kickout 10.000–150.000; rampa 5.000; sink (buraco negro) 2.500–7.500.
 - Física em ~dois ciclos de 150 ms de timers; renderização desacoplada da física.
 
-## Próximo passo do Pinball
-1. Construir motor de física próprio (bola, paredes curvas, flippers, bumpers, plunger) em HTML/JS no celular e no Mac.
-2. Mesa original inspirada no Space Cadet (visual espacial, luzes, placar), sons sintetizados.
-3. Jogar de verdade (teste automático + print) antes de entregar.
+## Pinball: estado em 12/12/2026
+- Arquivos: `pinball/engine.js` (física e regras), `pinball/index.html` (tela, sons, controles), `pinball/teste.js` (robô de teste).
+- Mesa própria: arco no topo, 3 raias, 3 bumpers (500→2000 pts, sobem de nível), 2 estilingues, alvos nas duas paredes,
+  2 buracos (Hiperespaço 10k/20k/50k/150k e Buraco Negro 2,5k/5k/7,5k), canaletas de entrada e saída, 2 flippers, mola com força,
+  multiplicador de bônus, 3 bolas, tilt, recorde salvo no aparelho. Sons sintetizados (nada para baixar).
+- Controles: celular = tocar metade esquerda/direita; mola = segurar embaixo à direita e soltar (toque rápido = lançamento forte).
+  Mac = ← →, Espaço, X e . para empurrar.
+- **Testado**: robô jogou 12 partidas completas sem travar, sem sair da mesa e sem erro de conta; achei e corrigi 2 defeitos
+  (bola quicando para sempre entre os estilingues; degrau entre guia e flipper que prendia a bola). Visto no navegador (Mac e formato celular).
+- **NÃO testado**: um humano jogando (o "peso" e a força dos flippers precisam do olhar do Fabio), som de verdade (sem ouvir),
+  iPhone real (desempenho e toque), vários dedos ao mesmo tempo.
+- Ideias futuras (só se o Fabio pedir): rampa, modo missão, bola extra, luzes de combo, música.
+- Teste: `node pinball/teste.js`.
