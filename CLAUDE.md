@@ -8,8 +8,8 @@ Windows), **Pac-Man** e **Paciência**. Pedido do Fabio em 12/12/2026. **Leia o 
 - **Usabilidade em primeiro lugar**: poucos cliques, telas simples, **tem que funcionar bem no celular** e no Mac.
 - Ele manda fotos da tela pelo iPhone (Controle Remoto). Mostre o visual (print) antes de seguir; rascunho feio é reprovado.
 - Nunca digitar senhas, criar contas, nem mostrar chaves. Não instalar nada sem o "sim" dele.
-- Commit e push automáticos ao GitHub depois de conferir que funciona (nunca chaves/.env). O repositório GitHub
-  ainda NÃO foi criado: perguntar ao Fabio antes de criar.
+- Commit e push automáticos ao GitHub depois de conferir que funciona (nunca chaves/.env). Repositório: https://github.com/fpolezzi/jogos-antigos (público, criado em 12/12/2026 com o OK do Fabio).
+  No ar (GitHub Pages, atualiza sozinho a cada push na main): https://fpolezzi.github.io/jogos-antigos/
 
 ## Por que este projeto existe
 Um jogo que eu montei antes para ele "ficou muito aquém", porque foi feito de cabeça, sem ver como o original
