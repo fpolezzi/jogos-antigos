@@ -113,3 +113,26 @@ Inspirado na foto de mesa estilo Star Trek (formas próprias, sem logos): nebulo
 4. **Pac-Man** — pedido pelo Fabio em 12/12/2026 para entrar na lista. Referências abertas (ver pesquisa de arcade acima): `daleharvey/pacman` (735★, WTFPL) e `mumuy/pacman` (1.645★, MIT); evitar copiar `luciopanepinto/pacman` (GPL-3). Regras a ler: labirinto, 4 fantasmas (Blinky/Pinky/Inky/Clyde) com alvos próprios, modos perseguir/espalhar, pílulas de poder, frutas, túnel, mais rápido a cada fase.
 5. Paciência (Klondike) — continua "não começado".
 6. Candidato opcional: Impossible Mission (ver acima), só se o Fabio escolher.
+
+## Pesquisa: fliperamas dos anos 80 e 90 que existem no GitHub (12/12/2026)
+Busca automática por ~100 títulos (estrelas ≥ 10). Muitos resultados eram ruído (nome parecido) e foram descartados; "nada achado" NÃO prova que não existe. Só entram aqui as **recriações jogáveis** ou emuladores úteis para ler as regras (decompilações, FPGA/MiSTer e "recomp" de console ficam de fora, não servem para recriar).
+
+**Licença livre (MIT/Apache/zlib), boas para ler as regras:**
+- Pac-Man / Ms. Pac-Man: `danicat/pacgo` (1,2k★, MIT, Go), `armin-reichert/pacman-javafx` (121★, MIT, Java) — mais `daleharvey/pacman` e `mumuy/pacman` já listados.
+- Out Run (pseudo-3D de corrida): `jakesgordon/javascript-racer` (1,2k★, MIT, JS), `Overv/outrun` (Apache, Python).
+- Asteroids: `rezoner/unfinished-asteroids` (775★, MIT, JS).
+- Space Invaders: `victorqribeiro/invaderz` (710★, MIT, JS).
+- Arkanoid: `noooway/love2d_arkanoid_tutorial` (237★, MIT, Lua), `x-hgg-x/arkanoid-go` (86★, MIT).
+- Battlezone: `gre/dta` (58★, MIT, JS).
+- Space Harrier: `BrunoAOR/Space-Harrier-Clone` (21★, MIT, C).
+- Golden Axe: `deanthecoder/GoldenAxe` (45★, MIT, C#).
+
+**Sem licença declarada (só ler ideias, não copiar):**
+- Galaxian `straker/galaxian-canvas-game` (JS); Lode Runner `SimonHung/LodeRunner_TotalRecall` (235★, JS); Missile Command `unclebob/missile-command` (Clojure); Robotron `Ernir/robotron` (JS); Contra `jish/contra` (JS); Zaxxon `albertnadal/ZaxxonClone` (C++); Time Pilot `StewBC/Time-Pilot` (C); Pole Position `jonathanopalise/ppengine` (C); Bomb Jack `martinpiper/BombJack`; Joust `Jonty/Oust` (Python); Dig Dug `RedSiege/DigDug` (Python, licença "other").
+- Emulador de vários clássicos em placa ESP32: `harbaum/galagino` (Pac-Man, Galaga, Donkey Kong; 566★).
+
+**GPL (cuidado: só ler regras):** Moon Patrol `msokalski/ascii-patrol` (268★), Zaxxon `Gandi/zaxxon` (JS, GPL-2), Double Dragon `zruncho3d/double-dragon`.
+
+**Não achei recriação aberta para:** Mario Bros, Defender, Rampage, 1942/1943, Scramble, Gauntlet, Spy Hunter, BurgerTime, Kung-Fu Master, Commando, Rolling Thunder, Wonder Boy, Tron, Gyruss, Operation Wolf, Bionic Commando (busca simples; pode existir com outro nome).
+
+**Candidatos fáceis de recriar com visual fiel** (regras simples, referência MIT): Space Invaders, Asteroids, Arkanoid, Galaga/Galaxian, Missile Command, Dig Dug, Lode Runner. Mais trabalhosos: Out Run, Space Harrier (pseudo-3D).
