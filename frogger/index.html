@@ -15,6 +15,7 @@
 </head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
+<script src="../musica.js"></script>
 <script src="engine.js"></script>
 <script>
 'use strict';
@@ -32,12 +33,12 @@ const rowY = (r) => FIELD_Y + r * CELL;
 
 /* ---------- sons (sintetizados) ---------- */
 const Snd = (() => {
-  let ac = null, out = null, nb = null, muted = false;
+  let mus = null, ac = null, out = null, nb = null, muted = false;
   try { muted = localStorage.getItem('jogos-antigos-mudo') === '1'; } catch (e) {}
   function init() {
     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-    ac = new A(); out = ac.createGain(); out.gain.value = muted ? 0 : 0.5; out.connect(ac.destination);
+    ac = new A(); out = ac.createGain(); out.gain.value = muted ? 0 : 0.5; out.connect(ac.destination); mus = Musica.make(ac, out);
     nb = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate);
     const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
@@ -59,7 +60,8 @@ const Snd = (() => {
   }
   const arp = (n, step, type, vol) => n.forEach((f, i) => tone(f, 0.16, type || 'square', vol || 0.15, null, i * step));
   return {
-    init, get muted() { return muted; },
+    init, song(n, t) { if (!mus) return; if (!n) { mus.stop(); return; } mus.play(n); mus.tension(t); },
+    get muted() { return muted; },
     toggle() { muted = !muted; if (out) out.gain.value = muted ? 0 : 0.5; try { localStorage.setItem('jogos-antigos-mudo', muted ? '1' : '0'); } catch (e) {} },
     hop() { tone(260, 0.08, 'square', 0.12, 520); },
     splat() { noise(0.18, 0.4, 'lowpass', 900, 200); tone(120, 0.25, 'sawtooth', 0.25, 40); tone(900, 0.06, 'square', 0.12, 200); },
@@ -454,6 +456,7 @@ function frame(now) {
   for (let i = pops.length - 1; i >= 0; i--) { const p = pops[i]; p.life -= dt; p.y -= 34 * dt; if (p.life <= 0) pops.splice(i, 1); }
   for (let i = rings.length - 1; i >= 0; i--) { rings[i].life -= dt; if (rings[i].life <= 0) rings.splice(i, 1); }
   if (shakeT > 0) shakeT = Math.max(0, shakeT - dt); if (flashA > 0) flashA = Math.max(0, flashA - dt * 1.5);
+  Snd.song(!paused && (g.state === 'play' || g.state === 'respawn') ? 'sapo' : null, g.timer < 12 ? (12 - g.timer) / 12 : 0);
   drawAll(); requestAnimationFrame(frame);
 }
 g.frog = { x: 7, row: 12, hop: null, face: 'u', best: 12 };

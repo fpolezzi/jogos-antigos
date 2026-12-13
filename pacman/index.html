@@ -15,6 +15,7 @@
 </head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
+<script src="../musica.js"></script>
 <script src="engine.js"></script>
 <script>
 'use strict';
@@ -29,12 +30,12 @@ let paused = false;
 
 /* ---------- sons (sintetizados) ---------- */
 const Snd = (() => {
-  let ac = null, out = null, muted = false, siren = null, sirenG = null, nb = null;
+  let mus = null, ac = null, out = null, muted = false, siren = null, sirenG = null, nb = null;
   try { muted = localStorage.getItem('jogos-antigos-mudo') === '1'; } catch (e) {}
   function init() {
     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-    ac = new A(); out = ac.createGain(); out.gain.value = muted ? 0 : 0.5; out.connect(ac.destination);
+    ac = new A(); out = ac.createGain(); out.gain.value = muted ? 0 : 0.5; out.connect(ac.destination); mus = Musica.make(ac, out);
     nb = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     siren = ac.createOscillator(); siren.type = 'triangle'; siren.frequency.value = 300; sirenG = ac.createGain(); sirenG.gain.value = 0; siren.connect(sirenG); sirenG.connect(out); siren.start();
   }
@@ -46,7 +47,8 @@ const Snd = (() => {
   }
   const arp = (n, st, ty, v, dur) => n.forEach((f, i) => tone(f, dur || 0.14, ty || 'square', v || 0.14, null, i * st));
   return {
-    init, get muted() { return muted; },
+    init, song(n, t) { if (!mus) return; if (!n) { mus.stop(); return; } mus.play(n); mus.tension(t); },
+    get muted() { return muted; },
     toggle() { muted = !muted; if (out) out.gain.value = muted ? 0 : 0.5; try { localStorage.setItem('jogos-antigos-mudo', muted ? '1' : '0'); } catch (e) {} },
     siren(kind, left) {            // kind: 'off' | 'run' | 'fright' | 'eyes'
       if (!sirenG || !ac) return; const t = ac.currentTime;
@@ -310,6 +312,7 @@ let last = performance.now();
 function frame(now) {
   let dt = (now - last) / 1000; last = now; if (dt > 0.05) dt = 0.05;
   if (!paused) g.update(dt);
+  Snd.song(!paused && g.state === 'play' && g.freezeT <= 0 ? 'comecome' : null, g.frT > 0 ? 1 : 0);
   handleEvents(); sirenState();
   for (let i = pops.length - 1; i >= 0; i--) { const q = pops[i]; q.life -= dt; q.y -= 22 * dt; if (q.life <= 0) pops.splice(i, 1); }
   if (flashA > 0) flashA = Math.max(0, flashA - dt * 1.4);

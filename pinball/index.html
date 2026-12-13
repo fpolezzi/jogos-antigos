@@ -15,6 +15,7 @@
 </head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
+<script src="../musica.js"></script>
 <script src="engine.js"></script>
 <script>
 'use strict';
@@ -32,12 +33,12 @@ window.__pin = { g, E };
 
 /* ---------- sons (sintetizados, nada para baixar) ---------- */
 const Snd = (() => {
-  let ac = null, out = null, nb = null, muted = false;
+  let mus = null, ac = null, out = null, nb = null, muted = false;
   try { muted = localStorage.getItem('jogos-antigos-mudo') === '1'; } catch (e) {}
   function init() {
     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-    ac = new A(); out = ac.createGain(); out.gain.value = muted ? 0 : 0.55; out.connect(ac.destination);
+    ac = new A(); out = ac.createGain(); out.gain.value = muted ? 0 : 0.55; out.connect(ac.destination); mus = Musica.make(ac, out);
     nb = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate);
     const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
@@ -61,6 +62,7 @@ const Snd = (() => {
   const arp = (notes, step, type, vol) => notes.forEach((n, i) => tone(n, 0.18, type || 'triangle', vol || 0.25, null, i * step));
   const S = {
     init,
+    song(n, t) { if (!mus) return; if (!n) { mus.stop(); return; } mus.play(n); mus.tension(t); },
     get muted() { return muted; },
     toggle() { muted = !muted; if (out) out.gain.value = muted ? 0 : 0.55; try { localStorage.setItem('jogos-antigos-mudo', muted ? '1' : '0'); } catch (e) {} },
     wall(v) { noise(0.04, Math.min(0.22, v / 3500), 'highpass', 2200); tone(160 + Math.random() * 40, 0.05, 'sine', Math.min(0.12, v / 6000)); },
@@ -642,6 +644,7 @@ function frame(now) {
   let dt = (now - last) / 1000; last = now; if (dt > 0.05) dt = 0.05;
   readInput();
   if (!paused) g.update(dt);
+  Snd.song(!paused && (g.state === 'play' || g.state === 'ready') ? 'mesa' : null, g.multi ? 1 : 0);
   handleEvents();
   for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.96; p.vy *= 0.96; if (p.life <= 0) parts.splice(i, 1); }
   for (let i = pops.length - 1; i >= 0; i--) { const p = pops[i]; p.life -= dt; p.y -= 38 * dt; if (p.life <= 0) pops.splice(i, 1); }

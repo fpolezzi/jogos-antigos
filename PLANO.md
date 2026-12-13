@@ -144,3 +144,7 @@ Busca automática por ~100 títulos (estrelas ≥ 10). Muitos resultados eram ru
 - Controles: setas/WASD; celular: deslizar o dedo ou botões na tela; P/Espaço pausa; M som.
 - Testado: labirinto simétrico e todo ligado; robô limpa as fases 1, 2, 3 e 5 (40–46 s); modos espalhar/perseguir; alvos de cada fantasma; pílula, sequência 200-400-800-1600 e olhos voltando; morte, perda de vidas e fim de jogo; túnel; fruta; vida extra; saída da casa; 8 partidas aleatórias sem travar nem atravessar parede. Visto no navegador (tela inicial, partida, fantasmas assustados, morte).
 - NÃO testado: humano jogando (equilíbrio da dificuldade e sensação do controle), som real, iPhone real (toque/deslizar), fases acima de 5 com jogador. Ficaram de fora: cenas de intervalo entre fases, bônus de "perfeito", padrões exatos de cada fase do original (usei tabelas simplificadas).
+
+## Trilhas sonoras originais (13/12/2026)
+- Pedido do Fabio: música de fundo "como no original" para ajudar a jogar. As músicas originais são protegidas e NÃO foram recriadas; foram compostas trilhas novas, sintetizadas no navegador (`musica.js`, compartilhado pelos 4 jogos): `sapo` (Frogger, acelera quando o tempo acaba), `agente` (Elevator, fica tensa com guarda por perto ou no escuro), `mesa` (Pinball, acelera na multibola), `comecome` (Pac-Man, groove baixinho junto da sirene, acelera com a pílula).
+- Testado: some sem erro de console, notas sendo agendadas no Frogger e no Elevator; testes dos 4 jogos seguem passando. NÃO testado: ouvido humano (volume/gosto), iPhone real.
