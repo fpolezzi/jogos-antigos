@@ -90,3 +90,11 @@ Inspirado na foto de mesa estilo Star Trek (formas próprias, sem logos): nebulo
 ## Referências visuais do Pinball (guardadas pelo Fabio em 12/12/2026)
 - Foto 1 (Star Trek digital): aplicada no v3.
 - Foto 2 (mesa de brinquedo "Racing Car Pinball Game"): tema de corrida — bumpers vermelhos com estrelas de raios coloridos, semáforos nas laterais, círculos de pontos (10–60), bandeiras xadrez, carro amarelo grande embaixo, flippers amarelos. Guardada para uma próxima rodada ou tema alternativo; descrição completa na memória do projeto.
+
+
+## Elevator Action — "Agente no Prédio" (12/12/2026)
+- Pasta `elevator/`: `engine.js` (regras, sem tela), `index.html` (tela, sons, controles), `teste.js` + `robo.js` (`node elevator/teste.js`).
+- Regras feitas (lidas em recriações abertas, nada copiado): prédios de 6 andares +2 a cada prédio (máx. 16); 2 elevadores (3 a partir do prédio 5); escada rolante no prédio 3+ (a partir do 4 os elevadores só vão até o andar 1 e a escada é o único caminho para a saída); portas vermelhas (documento +500, depois vira esconderijo) e azuis (soltam guardas); guarda só vê para a frente, mira 0,5 s antes de atirar, vem atrás de você pelos elevadores; agachar faz a bala passar por cima; pular e atirar no alto derruba a lâmpada (escurece a seção; guarda embaixo morre, +300); pular na cabeça derruba o guarda 2,6 s (+50); elevador esmaga (+300) quem estiver embaixo ou em cima do poço; cair mais de 2 andares mata; 3 vidas; prédio limpo = 1000 + 100 por andar.
+- Diferenças de propósito: a saída fica bloqueada (com aviso) enquanto faltam documentos, em vez de falhar a missão (mais fácil para quem joga); sem fuga de carro; só uma escada rolante (1→0); sem música, só efeitos; desenhos e nomes originais.
+- Testado: robô cumpre os prédios 1 a 5 sem guardas; cenários de regras (esmagar, queda, agachar, lâmpada, pulo na cabeça, sala vermelha, saída bloqueada, fim de jogo); jogadas aleatórias com guardas sem travar. Visto no navegador (Mac e celular). NÃO testado: humano jogando (equilíbrio da dificuldade), som real, iPhone real, toque com vários dedos.
+- Controles: setas (←→ andar, ↑ porta/chama elevador/sobe, ↓ agacha/desce/sai da sala), Espaço pula, F/Enter atira; celular: botões na tela.
