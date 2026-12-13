@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000008">
+<title>Come-Come</title>
+<style>
+  html,body{margin:0;height:100%;background:#000008;overflow:hidden;overscroll-behavior:none;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  body{display:flex;align-items:center;justify-content:center}
+  canvas{display:block;touch-action:none;outline:none}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0"></canvas>
+<script src="engine.js"></script>
+<script>
+'use strict';
+const E = PacEngine, T = 20, W = 28 * T, HUD = 50, MH = 31 * T, FOOT = 36, TAU = Math.PI * 2;
+const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
+let PAD = 0, CH = HUD + MH + FOOT, K = 1;
+let high = 0; try { high = +localStorage.getItem('jogos-antigos-comecome-melhor') || 0; } catch (e) {}
+const g = E.create({ high });
+window.__pac = { g, E };
+const fmt = (n) => Math.floor(n).toLocaleString('pt-BR');
+let paused = false;
+
+/* ---------- sons (sintetizados) ---------- */
+const Snd = (() => {
+  let ac = null, out = null, muted = false, siren = null, sirenG = null, nb = null;
+  try { muted = localStorage.getItem('jogos-antigos-mudo') === '1'; } catch (e) {}
+  function init() {
+    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    ac = new A(); out = ac.createGain(); out.gain.value = muted ? 0 : 0.5; out.connect(ac.destination);
+    nb = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    siren = ac.createOscillator(); siren.type = 'triangle'; siren.frequency.value = 300; sirenG = ac.createGain(); sirenG.gain.value = 0; siren.connect(sirenG); sirenG.connect(out); siren.start();
+  }
+  function tone(f0, dur, type, vol, f1, delay) {
+    if (!ac || muted) return; const t = ac.currentTime + (delay || 0), o = ac.createOscillator(), v = ac.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(vol, t + 0.008); v.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(v); v.connect(out); o.start(t); o.stop(t + dur + 0.02);
+  }
+  const arp = (n, st, ty, v, dur) => n.forEach((f, i) => tone(f, dur || 0.14, ty || 'square', v || 0.14, null, i * st));
+  return {
+    init, get muted() { return muted; },
+    toggle() { muted = !muted; if (out) out.gain.value = muted ? 0 : 0.5; try { localStorage.setItem('jogos-antigos-mudo', muted ? '1' : '0'); } catch (e) {} },
+    siren(kind, left) {            // kind: 'off' | 'run' | 'fright' | 'eyes'
+      if (!sirenG || !ac) return; const t = ac.currentTime;
+      if (muted || kind === 'off') { sirenG.gain.setTargetAtTime(0, t, 0.05); return; }
+      sirenG.gain.setTargetAtTime(0.045, t, 0.05);
+      if (kind === 'run') siren.frequency.setTargetAtTime(230 + (1 - left) * 230 + Math.sin(t * 5) * 30, t, 0.05);
+      else if (kind === 'fright') siren.frequency.setTargetAtTime(180 + ((t * 9) % 1) * 90, t, 0.02);
+      else siren.frequency.setTargetAtTime(700 + Math.sin(t * 22) * 220, t, 0.02);
+    },
+    dot(alt) { tone(alt ? 330 : 440, 0.07, 'square', 0.09, alt ? 520 : 300); },
+    pellet() { tone(180, 0.35, 'sawtooth', 0.12, 700); },
+    gkill() { tone(300, 0.25, 'square', 0.16, 1400); },
+    fruit() { arp([880, 1175, 1568], 0.06, 'triangle', 0.18, 0.12); },
+    extra() { arp([659, 784, 1047, 1319, 1568], 0.08, 'triangle', 0.2, 0.14); },
+    die() { tone(600, 0.9, 'sawtooth', 0.16, 70); tone(900, 0.9, 'square', 0.06, 110, 0.05); },
+    clear() { arp([523, 659, 784, 1047, 1319, 1568], 0.09, 'square', 0.13); },
+    over() { arp([392, 330, 262, 196], 0.22, 'triangle', 0.22); },
+    start() { arp([392, 523, 659, 784, 659, 784, 1047], 0.12, 'square', 0.12, 0.13); }
+  };
+})();
+
+/* ---------- layout ---------- */
+function resize() {
+  const touch = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || innerWidth / innerHeight < 0.85;
+  PAD = touch ? 205 : 0; CH = HUD + MH + FOOT + PAD;
+  const s = Math.min(innerWidth / W, innerHeight / CH), cssW = Math.floor(W * s), cssH = Math.floor(CH * s), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  canvas.style.width = cssW + 'px'; canvas.style.height = cssH + 'px'; canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr); K = canvas.width / W;
+  mazeCache = {};
+}
+addEventListener('resize', resize);
+const rr = (c, x, y, w, h, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); };
+
+/* ---------- labirinto (desenhado uma vez e guardado) ---------- */
+let mazeCache = {};
+function mazeImage(color) {
+  if (mazeCache[color]) return mazeCache[color];
+  const cv = document.createElement('canvas'); cv.width = Math.round(W * K); cv.height = Math.round(MH * K); const c = cv.getContext('2d'); c.scale(K, K);
+  const M = E.MAZE, wall = (x, y) => { if (y < 0 || y >= 31) return true; if (y === 14 && (x < 0 || x > 27)) return false; if (x < 0 || x > 27) return true; return M[y][x] === '#'; };
+  const edges = [];
+  for (let y = 0; y < 31; y++) for (let x = 0; x < 28; x++) {
+    if (!wall(x, y)) continue;
+    if (!wall(x, y - 1)) edges.push([x * T, y * T, (x + 1) * T, y * T]);
+    if (!wall(x, y + 1)) edges.push([x * T, (y + 1) * T, (x + 1) * T, (y + 1) * T]);
+    if (!wall(x - 1, y)) edges.push([x * T, y * T, x * T, (y + 1) * T]);
+    if (!wall(x + 1, y)) edges.push([(x + 1) * T, y * T, (x + 1) * T, (y + 1) * T]);
+  }
+  c.fillStyle = '#05051c';
+  for (let y = 0; y < 31; y++) for (let x = 0; x < 28; x++) if (wall(x, y)) c.fillRect(x * T, y * T, T, T);
+  const stroke = (w, col, blur) => { c.lineWidth = w; c.strokeStyle = col; c.lineCap = 'round'; c.shadowColor = color; c.shadowBlur = blur; c.beginPath(); edges.forEach(e => { c.moveTo(e[0], e[1]); c.lineTo(e[2], e[3]); }); c.stroke(); };
+  stroke(5, color + '55', 10); c.shadowBlur = 0; stroke(2.4, color, 0);
+  // porta da casa dos fantasmas
+  c.fillStyle = '#ffb6e6'; c.fillRect(13 * T, 12 * T + T / 2 - 2, 2 * T, 4);
+  return (mazeCache[color] = cv);
+}
+
+/* ---------- personagens (desenhos originais) ---------- */
+function drawChomper(c, x, y, dir, mouth, dead, k) {
+  // x,y em pixels (centro). mouth: 0..1 abertura. dead: 0..1 progresso da animação de morte
+  const r = 9.5, rot = dir < 0 ? 0 : [-Math.PI / 2, Math.PI, Math.PI / 2, 0][dir];
+  c.save(); c.translate(x, y); c.rotate(rot);
+  const open = dead != null ? 0.12 + dead * Math.PI * 0.97 : 0.08 + Math.abs(Math.sin(mouth)) * 0.62;
+  const gr = c.createRadialGradient(-2, -3, 1, 0, 0, r + 1); gr.addColorStop(0, '#fff09a'); gr.addColorStop(0.55, '#ffd23a'); gr.addColorStop(1, '#e89a10');
+  c.fillStyle = gr; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, open, TAU - open); c.closePath(); c.fill();
+  if (dead == null || dead < 0.55) {
+    c.save(); c.rotate(-rot); c.fillStyle = '#2b1a05'; c.beginPath(); c.ellipse(1.5 * Math.cos(rot) - 0, -4, 1.9, 2.6, 0, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.fillRect(1.4 * Math.cos(rot) - 1, -5.4, 1.1, 1.1); c.restore();
+    c.save(); c.rotate(-rot); c.fillStyle = '#3fbf4a'; c.beginPath(); c.ellipse(-1, -r - 1.2, 2, 3.6, -0.5, 0, TAU); c.fill(); c.restore();   // folhinha no topo
+  }
+  c.restore();
+}
+const GCOL = ['#ff3b3b', '#ff9fd6', '#3fe0ff', '#ffa83a'];
+function drawGhost(c, x, y, gh, t, flashOn) {
+  const r = 9.5, eyes = gh.st === 'eaten' || gh.st === 'enter';
+  const fr = gh.fr && !eyes, col = fr ? (flashOn ? '#f2f2ff' : '#2036d8') : GCOL[gh.id];
+  c.save(); c.translate(x, y);
+  if (!eyes) {
+    const wob = Math.floor(t * 8) % 2;
+    c.fillStyle = col; c.beginPath(); c.moveTo(-r, 8); c.lineTo(-r, -1); c.arc(0, -1, r, Math.PI, 0); c.lineTo(r, 8);
+    for (let i = 0; i < 3; i++) { const x0 = r - i * (2 * r / 3); c.quadraticCurveTo(x0 - r / 3 + (wob ? 2 : 0), 8 + (wob ? 1 : 4), x0 - 2 * r / 3, 8); }
+    c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.22)'; c.beginPath(); c.ellipse(-3, -6, 3.4, 2, -0.5, 0, TAU); c.fill();
+    if (!fr) {   // acessórios (cada fantasma é diferente)
+      if (gh.id === 0) { c.fillStyle = '#ffe3a0'; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 6, -9); c.lineTo(s * 8.5, -15); c.lineTo(s * 3, -10); c.fill(); } }
+      else if (gh.id === 1) { c.fillStyle = '#e8318f'; c.beginPath(); c.moveTo(0, -9); c.lineTo(-7, -14); c.lineTo(-7, -6); c.closePath(); c.moveTo(0, -9); c.lineTo(7, -14); c.lineTo(7, -6); c.closePath(); c.fill(); c.beginPath(); c.arc(0, -9.5, 2, 0, TAU); c.fill(); }
+      else if (gh.id === 2) { c.strokeStyle = '#d8faff'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(0, -10); c.lineTo(0, -15); c.stroke(); c.fillStyle = '#ff5a8a'; c.beginPath(); c.arc(0, -16, 2.2, 0, TAU); c.fill(); }
+      else { c.fillStyle = '#6a3bd1'; c.beginPath(); c.arc(0, -7, 8, Math.PI * 1.08, Math.PI * 1.92); c.lineTo(0, -8); c.closePath(); c.fill(); c.fillStyle = '#ffe14a'; c.beginPath(); c.arc(0, -15, 1.7, 0, TAU); c.fill(); }
+    }
+  }
+  if (fr) {   // carinha assustada
+    c.fillStyle = flashOn ? '#d03030' : '#ffd8a0'; c.fillRect(-5, -3, 3, 3); c.fillRect(2, -3, 3, 3);
+    c.strokeStyle = flashOn ? '#d03030' : '#ffd8a0'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(-6, 4); for (let i = 0; i < 4; i++) c.lineTo(-6 + (i + 1) * 3, i % 2 ? 4 : 2); c.stroke();
+  } else {
+    const d = gh.dir < 0 ? 1 : gh.dir, ex = [0, -1.6, 0, 1.6][d], ey = [-1.5, 0, 1.5, 0][d];
+    for (const s of [-1, 1]) { c.fillStyle = '#fff'; c.beginPath(); c.ellipse(s * 4, -3, 3.3, 4.2, 0, 0, TAU); c.fill(); c.fillStyle = '#1a2cb8'; c.beginPath(); c.arc(s * 4 + ex, -3 + ey, 1.9, 0, TAU); c.fill(); }
+  }
+  c.restore();
+}
+function drawFruit(c, kind, x, y, s) {
+  c.save(); c.translate(x, y); c.scale(s || 1, s || 1);
+  const ball = (px, py, r, col, hi) => { c.fillStyle = col; c.beginPath(); c.arc(px, py, r, 0, TAU); c.fill(); c.fillStyle = hi || 'rgba(255,255,255,0.35)'; c.beginPath(); c.arc(px - r * 0.35, py - r * 0.4, r * 0.3, 0, TAU); c.fill(); };
+  switch (kind) {
+    case 'cereja': c.strokeStyle = '#3a9a3a'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-4, 2); c.quadraticCurveTo(-1, -7, 4, -8); c.moveTo(4, 3); c.quadraticCurveTo(5, -4, 4, -8); c.stroke(); ball(-4, 3.5, 4, '#e0202a'); ball(4, 4, 4, '#e0202a'); break;
+    case 'morango': c.fillStyle = '#e8283c'; c.beginPath(); c.moveTo(-7, -4); c.quadraticCurveTo(0, -9, 7, -4); c.quadraticCurveTo(5, 6, 0, 9); c.quadraticCurveTo(-5, 6, -7, -4); c.fill(); c.fillStyle = '#ffe9a0'; [[-3, -1], [2, 0], [0, 4], [-2, 3], [3, 4]].forEach(p => c.fillRect(p[0], p[1], 1.4, 1.4)); c.fillStyle = '#3fb04a'; c.fillRect(-4, -8, 8, 3); break;
+    case 'laranja': ball(0, 1, 7.5, '#ff9a1a'); c.fillStyle = '#3fb04a'; c.beginPath(); c.ellipse(1, -7, 3, 1.6, -0.4, 0, TAU); c.fill(); break;
+    case 'maca': ball(-2, 2, 6, '#d92d2d'); ball(3, 2, 6, '#d92d2d'); c.strokeStyle = '#6a3a14'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, -3); c.lineTo(1, -8); c.stroke(); c.fillStyle = '#3fb04a'; c.beginPath(); c.ellipse(4, -6, 3, 1.5, -0.3, 0, TAU); c.fill(); break;
+    case 'melao': ball(0, 1, 7.5, '#7fd05a', 'rgba(255,255,255,0.3)'); c.strokeStyle = '#3d8a2a'; c.lineWidth = 1; for (let i = -4; i <= 4; i += 4) { c.beginPath(); c.moveTo(i, -5); c.lineTo(i * 0.9, 7); c.stroke(); } break;
+    case 'sino': c.fillStyle = '#ffd23a'; c.beginPath(); c.moveTo(-7, 6); c.quadraticCurveTo(-7, -7, 0, -7); c.quadraticCurveTo(7, -7, 7, 6); c.closePath(); c.fill(); c.fillStyle = '#fff6c0'; c.fillRect(-7, 5, 14, 2.5); c.fillStyle = '#e89a10'; c.beginPath(); c.arc(0, 9, 2, 0, TAU); c.fill(); break;
+    default: c.strokeStyle = '#ffe14a'; c.lineWidth = 2.4; c.beginPath(); c.arc(-3, -4, 3.6, 0, TAU); c.stroke(); c.beginPath(); c.moveTo(0, -2); c.lineTo(5, 8); c.moveTo(3, 4); c.lineTo(6.5, 2.5); c.moveTo(5, 8); c.lineTo(8, 6.5); c.stroke();
+  }
+  c.restore();
+}
+
+/* ---------- efeitos ---------- */
+const pops = [], parts = [];
+let flashA = 0;
+function pop(txt, x, y, col) { pops.push({ txt, x, y, life: 1.1, col: col || '#7de3ff' }); }
+
+/* ---------- desenho principal ---------- */
+function ghostFlash() { return g.frT > 0 && g.frT < 2 && Math.floor(g.frT * 6) % 2 === 0; }
+function drawAll() {
+  const c = ctx; c.setTransform(K, 0, 0, K, 0, 0); c.fillStyle = '#000008'; c.fillRect(0, 0, W, CH);
+  // labirinto
+  const flashing = g.state === 'clear' && g.stateT > 0.7 && Math.floor((g.stateT - 0.7) / 0.28) % 2 === 0;
+  c.save(); c.translate(0, HUD);
+  c.drawImage(mazeImage(flashing ? '#f4f4ff' : '#2a5cff'), 0, 0, W, MH);
+  if (g.state !== 'clear' || g.stateT < 0.7) {
+    // bolinhas
+    c.fillStyle = '#ffe8c0';
+    const blink = Math.floor(g.t * 3.3) % 2 === 0;
+    for (let y = 0; y < 31; y++) for (let x = 0; x < 28; x++) {
+      const ch = g.grid[y][x];
+      if (ch === '.') { c.fillRect(x * T + T / 2 - 1.6, y * T + T / 2 - 1.6, 3.2, 3.2); }
+      else if (ch === 'o' && (blink || g.state !== 'play')) { c.fillStyle = '#ffe8c0'; c.beginPath(); c.arc(x * T + T / 2, y * T + T / 2, 6.5, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(x * T + T / 2 - 1.5, y * T + T / 2 - 1.8, 2, 0, TAU); c.fill(); }
+    }
+  }
+  // fruta
+  if (g.fruit) { const fl = g.fruit.life < 2.5 && Math.floor(g.fruit.life * 6) % 2 === 0; if (!fl) drawFruit(c, g.fruit.kind, g.fruit.x * T, g.fruit.y * T, 1.15); }
+  const pc = g.pac, wrap = (fn, x) => { fn(x); if (x < 20) fn(x + W); else if (x > W - 20) fn(x - W); };
+  const showActors = !(g.state === 'clear' && g.stateT > 0.7);
+  if (showActors && g.state !== 'attract') {
+    const flashOn = ghostFlash();
+    if (g.state !== 'dying' || g.stateT < 0.6) for (const gh of g.ghosts) { if (g.freezeT > 0 && gh.justAte) continue; wrap((x) => drawGhost(c, x, gh.y * T, gh, g.t, flashOn), gh.x * T); }
+    if (g.state === 'dying') { const k = Math.max(0, (g.stateT - 0.6) / 1.2); if (g.stateT > 0.6 && k < 1.05) wrap((x) => drawChomper(c, x, pc.y * T, 0, 0, Math.min(1, k)), pc.x * T); }
+    else if (!(g.freezeT > 0 && false)) wrap((x) => drawChomper(c, x, pc.y * T, pc.dir < 0 ? (pc.lastDir == null ? 1 : pc.lastDir) : pc.dir, pc.mouth), pc.x * T);
+    if (pc.dir >= 0) pc.lastDir = pc.dir;
+  }
+  // textos de pontos
+  c.textAlign = 'center'; c.font = 'bold 14px "Trebuchet MS",system-ui,sans-serif';
+  pops.forEach(p => { c.globalAlpha = Math.min(1, p.life * 1.5); c.fillStyle = p.col; c.strokeStyle = 'rgba(0,0,0,0.8)'; c.lineWidth = 3; c.strokeText(p.txt, p.x, p.y); c.fillText(p.txt, p.x, p.y); }); c.globalAlpha = 1;
+  if (g.state === 'ready') { c.fillStyle = '#ffe14a'; c.font = 'bold 20px "Trebuchet MS",system-ui,sans-serif'; c.shadowColor = '#ff9a00'; c.shadowBlur = 10; c.fillText(g.level === 1 && g.lives === 3 && g.score === 0 ? 'PRONTO?' : 'PRONTO!', W / 2, 17.5 * T + 7); c.shadowBlur = 0; }
+  if (flashA > 0) { c.fillStyle = `rgba(255,255,255,${flashA * 0.25})`; c.fillRect(0, 0, W, MH); }
+  c.restore();
+  // placar de cima
+  c.fillStyle = '#000008'; c.fillRect(0, 0, W, HUD);
+  c.textAlign = 'left'; c.font = 'bold 11px "Trebuchet MS",system-ui,sans-serif'; c.fillStyle = '#9fb4ff'; c.fillText('PONTOS', 16, 16);
+  c.font = 'bold 24px ui-monospace,Menlo,Consolas,monospace'; c.fillStyle = '#fff'; c.fillText(fmt(g.score), 14, 40);
+  c.textAlign = 'center'; c.font = 'bold 11px "Trebuchet MS",system-ui,sans-serif'; c.fillStyle = '#9fb4ff'; c.fillText('MELHOR', W / 2, 16);
+  c.font = 'bold 24px ui-monospace,Menlo,Consolas,monospace'; c.fillStyle = '#ffe14a'; c.fillText(fmt(Math.max(g.high, g.score)), W / 2, 40);
+  c.textAlign = 'right'; c.font = 'bold 11px "Trebuchet MS",system-ui,sans-serif'; c.fillStyle = '#9fb4ff'; c.fillText('FASE', W - 56, 16); c.font = 'bold 24px ui-monospace,Menlo,Consolas,monospace'; c.fillStyle = '#7de3ff'; c.fillText(String(g.level), W - 56, 40);
+  c.textAlign = 'center'; c.font = '20px system-ui'; c.fillStyle = Snd.muted ? 'rgba(255,255,255,0.35)' : '#cfe8ff'; c.fillText(Snd.muted ? '🔇' : '🔊', W - 24, 34);
+  // rodapé: vidas e frutas das fases
+  const fy = HUD + MH + FOOT / 2;
+  for (let i = 0; i < Math.max(0, g.lives - 1); i++) drawChomper(c, 26 + i * 28, fy, 1, 0.9);
+  const fs = []; for (let L = Math.max(1, g.level - 6); L <= g.level; L++) fs.push(E.FRUITS[Math.min(L, 13) - 1][0]);
+  fs.forEach((k, i) => drawFruit(c, k, W - 24 - (fs.length - 1 - i) * 28, fy, 0.95));
+  // toque na tela (celular)
+  drawPad(c);
+  if (g.state === 'attract') overlayTitle(c);
+  else if (g.state === 'over') { overlay(c, [{ t: 'FIM DE JOGO', s: 44, c: '#ff6e6e', y: 270, glow: 1 }, { t: fmt(g.score), s: 56, c: '#fff', y: 340, glow: 1 }, g.newRecord ? { t: 'NOVO RECORDE!', s: 26, c: '#41e06d', y: 390, glow: 1 } : { t: 'Melhor: ' + fmt(g.high), s: 22, c: '#cfe8ff', y: 390 }, ...(g.stateT > 1.2 ? [{ t: 'TOQUE PARA JOGAR DE NOVO', s: 22, c: '#ffe36a', y: 470, glow: 1 }] : [])]); }
+  else if (paused) overlay(c, [{ t: 'PAUSA', s: 56, c: '#7de3ff', y: 300, glow: 1 }, { t: 'Toque para continuar', s: 22, c: '#ffe36a', y: 360 }]);
+}
+function overlay(c, lines) {
+  c.save(); c.translate(0, HUD - 0); c.fillStyle = 'rgba(0,0,10,0.78)'; c.fillRect(0, 0, W, MH); c.textAlign = 'center';
+  lines.forEach(l => { c.font = `bold ${l.s}px "Trebuchet MS",system-ui,sans-serif`; c.fillStyle = l.c; c.shadowColor = l.c; c.shadowBlur = l.glow ? 16 : 0; c.fillText(l.t, W / 2, l.y); c.shadowBlur = 0; });
+  c.restore();
+}
+function overlayTitle(c) {
+  c.save(); c.translate(0, HUD); c.fillStyle = 'rgba(0,0,10,0.82)'; c.fillRect(0, 0, W, MH); c.textAlign = 'center';
+  const t = g.t;
+  drawChomper(c, W / 2 - 70 + Math.sin(t * 2) * 6, 120, 3, t * 9);
+  [0, 1, 2, 3].forEach(i => drawGhost(c, W / 2 - 20 + i * 36 + Math.sin(t * 2 + i) * 4, 120, { id: i, st: 'out', fr: false, dir: 1 }, t, false));
+  c.font = 'bold 60px "Trebuchet MS",system-ui,sans-serif'; c.fillStyle = '#ffe14a'; c.shadowColor = '#ff9a00'; c.shadowBlur = 18; c.fillText('COME-COME', W / 2, 210); c.shadowBlur = 0;
+  c.font = 'bold 24px "Trebuchet MS",system-ui,sans-serif'; c.fillStyle = '#41e06d'; c.shadowColor = '#41e06d'; c.shadowBlur = Math.abs(Math.sin(t * 3)) * 14; c.fillText('TOQUE PARA JOGAR', W / 2, 275); c.shadowBlur = 0;
+  c.font = '16px "Trebuchet MS",system-ui,sans-serif'; c.fillStyle = '#cfe8ff';
+  ['Coma todas as bolinhas do labirinto.', 'Fuja dos 4 fantasmas: cada um persegue de um jeito.', 'Pílula grande: os fantasmas ficam azuis e você os come!', 'Frutas aparecem no meio e valem pontos extras.'].forEach((s, i) => c.fillText(s, W / 2, 335 + i * 26));
+  c.fillStyle = '#ffe36a'; c.fillText('Mac: setas ou WASD  •  Celular: deslize o dedo ou use os botões', W / 2, 470);
+  c.restore();
+}
+const PADBTN = { u: [W / 2, 46, 92, 60, '▲'], l: [W / 2 - 112, 108, 92, 60, '◀'], r: [W / 2 + 112, 108, 92, 60, '▶'], d: [W / 2, 170, 92, 60, '▼'] };
+const PDIR = { u: 0, l: 1, d: 2, r: 3 };
+let padHeld = {};
+function drawPad(c) {
+  if (!PAD) return; const y0 = HUD + MH + FOOT;
+  c.fillStyle = 'rgba(255,255,255,0.04)'; c.fillRect(0, y0, W, PAD);
+  Object.keys(PADBTN).forEach(k => {
+    const b = PADBTN[k], on = padHeld[k];
+    const gr = c.createLinearGradient(0, y0 + b[1] - 30, 0, y0 + b[1] + 30); gr.addColorStop(0, on ? '#ffe14a' : '#3a4a9a'); gr.addColorStop(1, on ? '#e89a10' : '#1c2860');
+    c.fillStyle = gr; c.strokeStyle = 'rgba(255,255,255,0.45)'; c.lineWidth = 2.5; rr(c, b[0] - b[2] / 2, y0 + b[1] - b[3] / 2, b[2], b[3], 14); c.fill(); c.stroke();
+    c.fillStyle = '#fff'; c.font = 'bold 28px system-ui'; c.textAlign = 'center'; c.fillText(b[4], b[0], y0 + b[1] + 10);
+  });
+}
+function padHit(x, y) {
+  if (!PAD) return null; const y0 = HUD + MH + FOOT;
+  for (const k of Object.keys(PADBTN)) { const b = PADBTN[k]; if (Math.abs(x - b[0]) < b[2] / 2 + 8 && Math.abs(y - y0 - b[1]) < b[3] / 2 + 8) return k; }
+  return null;
+}
+
+/* ---------- entrada ---------- */
+const KEYS = { ArrowUp: 0, KeyW: 0, ArrowLeft: 1, KeyA: 1, ArrowDown: 2, KeyS: 2, ArrowRight: 3, KeyD: 3 };
+function startIfNeeded() { if (g.state === 'attract' || (g.state === 'over' && g.stateT > 1.2)) { g.start(); Snd.start(); return true; } return false; }
+addEventListener('keydown', (e) => {
+  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+  Snd.init(); if (paused && !e.repeat) { paused = false; return; }
+  if (e.code === 'KeyM' && !e.repeat) { Snd.toggle(); return; }
+  if ((e.code === 'KeyP' || e.code === 'Escape' || e.code === 'Space') && !e.repeat) { if (g.state === 'play') { paused = true; return; } }
+  if (startIfNeeded()) return;
+  if (e.code in KEYS) g.press(KEYS[e.code]);
+});
+const toLogical = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * CH]; };
+const ptr = new Map();
+canvas.addEventListener('pointerdown', (e) => {
+  e.preventDefault(); Snd.init(); canvas.focus(); const [x, y] = toLogical(e);
+  if (y < HUD && x > W - 50) { Snd.toggle(); return; }
+  if (paused) { paused = false; return; } if (startIfNeeded()) return;
+  const k = padHit(x, y);
+  if (k) { padHeld = {}; padHeld[k] = 1; g.press(PDIR[k]); ptr.set(e.pointerId, { pad: k }); }
+  else ptr.set(e.pointerId, { x, y, done: false });
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+}, { passive: false });
+canvas.addEventListener('pointermove', (e) => {
+  const p = ptr.get(e.pointerId); if (!p || p.pad) return; const [x, y] = toLogical(e), dx = x - p.x, dy = y - p.y;
+  if (Math.hypot(dx, dy) > 16) { g.press(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 1) : (dy > 0 ? 2 : 0)); p.x = x; p.y = y; }   // deslizar muda a direção
+});
+const upP = (e) => { ptr.delete(e.pointerId); padHeld = {}; };
+canvas.addEventListener('pointerup', upP); canvas.addEventListener('pointercancel', upP); canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+addEventListener('blur', () => { if (g.state === 'play') paused = true; });
+document.addEventListener('visibilitychange', () => { if (document.hidden && g.state === 'play') paused = true; });
+
+/* ---------- eventos -> sons e efeitos ---------- */
+function handleEvents() {
+  for (const e of g.events) {
+    switch (e.t) {
+      case 'dot': Snd.dot(e.alt); break;
+      case 'pellet': Snd.pellet(); break;
+      case 'gkill': Snd.gkill(); pop(String(e.pts), e.x * T, e.y * T, '#7de3ff'); break;
+      case 'fruit': Snd.fruit(); pop(String(e.pts), e.x * T, e.y * T, '#ffe14a'); break;
+      case 'extra': Snd.extra(); pop('VIDA EXTRA!', W / 2, 17.5 * T, '#41e06d'); break;
+      case 'die': Snd.die(); break;
+      case 'clear': Snd.clear(); flashA = 0.8; break;
+      case 'over': Snd.over(); if (g.newRecord) { try { localStorage.setItem('jogos-antigos-comecome-melhor', String(g.high)); } catch (_) {} } break;
+    }
+  }
+  g.events.length = 0;
+}
+function sirenState() {
+  if (paused || g.state !== 'play' || g.freezeT > 0) { Snd.siren('off'); return; }
+  if (g.ghosts.some(x => x.st === 'eaten')) Snd.siren('eyes');
+  else if (g.frT > 0) Snd.siren('fright');
+  else Snd.siren('run', 1 - g.dotsLeft / g.totalDots);
+}
+let last = performance.now();
+function frame(now) {
+  let dt = (now - last) / 1000; last = now; if (dt > 0.05) dt = 0.05;
+  if (!paused) g.update(dt);
+  handleEvents(); sirenState();
+  for (let i = pops.length - 1; i >= 0; i--) { const q = pops[i]; q.life -= dt; q.y -= 22 * dt; if (q.life <= 0) pops.splice(i, 1); }
+  if (flashA > 0) flashA = Math.max(0, flashA - dt * 1.4);
+  drawAll(); requestAnimationFrame(frame);
+}
+resize(); requestAnimationFrame(frame); canvas.focus();
+</script>
+</body>
+</html>
