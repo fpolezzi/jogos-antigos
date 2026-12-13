@@ -77,3 +77,8 @@ Sugestão de próximos jogos (por qualidade da referência): **Pac-Man** (já no
 - É da **Taito**, não da Konami. Sequência: Elevator Action Returns (1994).
 - Referências achadas no GitHub (poucas, todas pequenas): `TR348/ElevatorAction` (JS/Canvas, recriação de 1983, **sem licença declarada** e 0★ → só LER as regras, não copiar código; README tem regras detalhadas: portas vermelhas/azuis, elevadores, escada rolante, luzes que caem, pular na cabeça do guarda, 3 vidas, pontos 500 dado / 100 guarda / 300 lâmpada ou elevador / 1000+100 por andar); `ezpzlmnsqz1337/ElevatorActionPhaser` (MIT, 1★, incompleto); `jotd666/elevator_action` (Amiga, assembly, 7★, `game_specs.txt` fala só de hardware); `antxiko/ElevatorAction-disassembly` (MSX/SG-1000); `DanimanX/ProjectRedDoor` (Returns, MIT, C).
 - Não há versão aberta grande e bem avaliada: construir do zero seguindo as regras do arcade.
+
+## FILA DE TRABALHO (ordem decidida pelo Fabio em 12/12/2026)
+1. **Pinball** — refazer o visual inspirado na foto de mesa estilo Star Trek (ver memória `pinball-visual-star-trek-pendente`).
+2. **Frogger** — já publicado; segue na fila para ajustes que o Fabio pedir depois de jogar.
+3. **Elevator Action** (Taito, 1983) — construir do zero e fiel ao original; referência de regras em `TR348/ElevatorAction` (só ler). Versão antiga "Agente Gigi" está em `~/Projetos/jogos-da-gigi` (`public/jogo/index.html`, função `agenteGigi`, linhas ~4134–4960): só aproveitar ideias e sons, não mexer lá.
