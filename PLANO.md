@@ -98,3 +98,18 @@ Inspirado na foto de mesa estilo Star Trek (formas próprias, sem logos): nebulo
 - Diferenças de propósito: a saída fica bloqueada (com aviso) enquanto faltam documentos, em vez de falhar a missão (mais fácil para quem joga); sem fuga de carro; só uma escada rolante (1→0); sem música, só efeitos; desenhos e nomes originais.
 - Testado: robô cumpre os prédios 1 a 5 sem guardas; cenários de regras (esmagar, queda, agachar, lâmpada, pulo na cabeça, sala vermelha, saída bloqueada, fim de jogo); jogadas aleatórias com guardas sem travar. Visto no navegador (Mac e celular). NÃO testado: humano jogando (equilíbrio da dificuldade), som real, iPhone real, toque com vários dedos.
 - Controles: setas (←→ andar, ↑ porta/chama elevador/sobe, ↓ agacha/desce/sai da sala), Espaço pula, F/Enter atira; celular: botões na tela.
+
+
+## Pesquisa: jogos parecidos com Elevator Action que NÃO são de fliperama (12/12/2026)
+- Gunpoint (2013): `rohit-n/Clonepoint` (72★, C++, GPL-3 → só ler ideias, não copiar).
+- Impossible Mission (1984, C64): `eraserhd/im` (3★, C++, sem licença, parado desde 2010).
+- Spy vs Spy (1984): `rudotim/Spy-vs-Spy-vs-Spy` (4★, JS, sem licença); desmontagens `hitchhikr/spyvsspy2` (BSD-2), `xrip/spy-vs-spy`.
+- Flashback (1992): só `REminiscence` (interpretador dos arquivos originais; não serve para recriar).
+- Metal Gear (1987), Mark of the Ninja, Shadow Complex: nada útil no GitHub.
+- Sugestão: se escolher um, Impossible Mission (espião + elevadores, simples).
+
+## FILA DE TRABALHO — atualizada (12/12/2026)
+1. Pinball v3 — feito. 2. Frogger — feito. 3. Elevator Action — feito (aguarda o Fabio jogar).
+4. **Pac-Man** — pedido pelo Fabio em 12/12/2026 para entrar na lista. Referências abertas (ver pesquisa de arcade acima): `daleharvey/pacman` (735★, WTFPL) e `mumuy/pacman` (1.645★, MIT); evitar copiar `luciopanepinto/pacman` (GPL-3). Regras a ler: labirinto, 4 fantasmas (Blinky/Pinky/Inky/Clyde) com alvos próprios, modos perseguir/espalhar, pílulas de poder, frutas, túnel, mais rápido a cada fase.
+5. Paciência (Klondike) — continua "não começado".
+6. Candidato opcional: Impossible Mission (ver acima), só se o Fabio escolher.
