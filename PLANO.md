@@ -86,3 +86,7 @@ Sugestão de próximos jogos (por qualidade da referência): **Pac-Man** (já no
 
 ## Pinball v3 — visual novo (12/12/2026)
 Inspirado na foto de mesa estilo Star Trek (formas próprias, sem logos): nebulosa e mapa estelar, placa azul metálica com hexágonos de estado (ARMADA, MULTIBOLA, ASTEROIDE, DESAFIO, NÍVEL, JACKPOT), pilha de 7 setas que acende com o progresso do desafio, trilhos cromados, lâmpadas coloridas no arco, flippers brancos com borda vermelha, estilingues com seta azul, placar de LED vermelho. Física e regras não mudaram (testes `teste.js` e `teste-longo.js` passam). NÃO testado: aparência/desempenho no iPhone real.
+
+## Referências visuais do Pinball (guardadas pelo Fabio em 12/12/2026)
+- Foto 1 (Star Trek digital): aplicada no v3.
+- Foto 2 (mesa de brinquedo "Racing Car Pinball Game"): tema de corrida — bumpers vermelhos com estrelas de raios coloridos, semáforos nas laterais, círculos de pontos (10–60), bandeiras xadrez, carro amarelo grande embaixo, flippers amarelos. Guardada para uma próxima rodada ou tema alternativo; descrição completa na memória do projeto.
