@@ -82,3 +82,7 @@ Sugestão de próximos jogos (por qualidade da referência): **Pac-Man** (já no
 1. **Pinball** — refazer o visual inspirado na foto de mesa estilo Star Trek (ver memória `pinball-visual-star-trek-pendente`).
 2. **Frogger** — já publicado; segue na fila para ajustes que o Fabio pedir depois de jogar.
 3. **Elevator Action** (Taito, 1983) — construir do zero e fiel ao original; referência de regras em `TR348/ElevatorAction` (só ler). Versão antiga "Agente Gigi" está em `~/Projetos/jogos-da-gigi` (`public/jogo/index.html`, função `agenteGigi`, linhas ~4134–4960): só aproveitar ideias e sons, não mexer lá.
+
+
+## Pinball v3 — visual novo (12/12/2026)
+Inspirado na foto de mesa estilo Star Trek (formas próprias, sem logos): nebulosa e mapa estelar, placa azul metálica com hexágonos de estado (ARMADA, MULTIBOLA, ASTEROIDE, DESAFIO, NÍVEL, JACKPOT), pilha de 7 setas que acende com o progresso do desafio, trilhos cromados, lâmpadas coloridas no arco, flippers brancos com borda vermelha, estilingues com seta azul, placar de LED vermelho. Física e regras não mudaram (testes `teste.js` e `teste-longo.js` passam). NÃO testado: aparência/desempenho no iPhone real.
