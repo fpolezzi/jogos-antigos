@@ -45,3 +45,23 @@ Decisões (12/12/2026):
   desempenho do celular com tantos efeitos (se ficar lento, reduzo os brilhos).
 - Ideias futuras (só se o Fabio pedir): rampa, bola extra, música, mais tipos de desafio, tabela de recordes.
 - Testes: `node pinball/teste.js` e `node pinball/teste-longo.js`.
+
+## Pesquisa no GitHub: jogos de arcade antigos abertos (12/12/2026)
+Verificado pela busca do GitHub (estrelas e licença como o GitHub informa). A busca bateu no limite de uso no fim; faltou checar Ms. Pac-Man, Bomberman e Missile Command.
+
+| Jogo | Melhor referência achada | Licença | Observação |
+|---|---|---|---|
+| Pac-Man | `daleharvey/pacman` (735★, JS) · `mumuy/pacman` (1.645★, JS) | WTFPL (livre) · MIT | as duas servem; `luciopanepinto/pacman` é GPL-3 (evitar copiar) |
+| Space Invaders | `loadzero/si78c` (797★, C) · `victorqribeiro/invaderz` (710★, JS) | sem licença declarada · MIT | si78c é reimplementação fiel ao original (ótima para LER as regras) |
+| Asteroids | `dmcinnes/HTML5-Asteroids` (355★, JS) · `nmikstas/asteroids-disassembly` | MIT · sem licença | o disassembly mostra o firmware original |
+| Tetris | `jakesgordon/javascript-tetris` (746★) · `taylorconor/tinytetris` (3,3 mil★) | MIT · Apache-2 | |
+| Pong | `jakesgordon/javascript-pong` (221★) · `vnglst/pong-wars` | MIT | |
+| Breakout/Arkanoid | `jakesgordon/javascript-breakout` · `end3r/Gamedev-Canvas-workshop` (tutorial) | não informada | nenhum clone grande e bem avaliado |
+| Frogger | `denodell/frogger` (39★) | sem licença | pequeno |
+| Snake | `epidemian/snake` (1,4 mil★) · `donno2048/snake` | Unlicense · MIT | |
+| Galaga / Donkey Kong | só emuladores: `harbaum/galagino` (566★, sem licença), `opengateware/arcade-galaga` (GPL-3, FPGA) | — | não achei clone aberto bom |
+| Centipede | só clones pequenos (≤10★) | — | |
+| Beat 'em up | `OpenBOR/openbor` (BSD-2, motor) | BSD-2 | |
+| Emuladores | MAME (10,8 mil★, licença mista), FBNeo, Stella (GPL-2, Atari 2600), jsnes (6,4 mil★, Apache-2, NES em JS) | variam | rodam jogos, mas não trazem as ROMs |
+
+Sugestão de próximos jogos (por qualidade da referência): **Pac-Man** (já no plano), **Space Invaders**, **Asteroids**, **Tetris**.
