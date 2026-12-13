@@ -72,3 +72,8 @@ Sugestão de próximos jogos (por qualidade da referência): **Pac-Man** (já no
 - Regras (conferidas em `stamina/frogger-gameduino` e `denodell/frogger`, só lidas, nada copiado): 13 fileiras, 5 casinhas, 30 s por sapo, +10 avanço, +50 casinha, +10×segundos, +1000 fase, +200 mosca/sapa, vida extra a cada 20.000, tartarugas que mergulham, jacaré (fase 2+), cobras e jacaré na casinha (fase 3+), mais rápido a cada fase.
 - Testado: robô perfeito vence casinhas nas fases 1,2,3,5,8; parado perde por tempo; aleatório não quebra. NÃO testado: humano jogando, som real, iPhone real.
 - Controles: setas/WASD, botões na tela (celular), deslizar o dedo, toque = pula para frente.
+
+## Elevator Action (Taito, 1983) — pesquisa (12/12/2026)
+- É da **Taito**, não da Konami. Sequência: Elevator Action Returns (1994).
+- Referências achadas no GitHub (poucas, todas pequenas): `TR348/ElevatorAction` (JS/Canvas, recriação de 1983, **sem licença declarada** e 0★ → só LER as regras, não copiar código; README tem regras detalhadas: portas vermelhas/azuis, elevadores, escada rolante, luzes que caem, pular na cabeça do guarda, 3 vidas, pontos 500 dado / 100 guarda / 300 lâmpada ou elevador / 1000+100 por andar); `ezpzlmnsqz1337/ElevatorActionPhaser` (MIT, 1★, incompleto); `jotd666/elevator_action` (Amiga, assembly, 7★, `game_specs.txt` fala só de hardware); `antxiko/ElevatorAction-disassembly` (MSX/SG-1000); `DanimanX/ProjectRedDoor` (Returns, MIT, C).
+- Não há versão aberta grande e bem avaliada: construir do zero seguindo as regras do arcade.
