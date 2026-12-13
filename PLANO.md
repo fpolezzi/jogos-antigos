@@ -65,3 +65,10 @@ Verificado pela busca do GitHub (estrelas e licença como o GitHub informa). A b
 | Emuladores | MAME (10,8 mil★, licença mista), FBNeo, Stella (GPL-2, Atari 2600), jsnes (6,4 mil★, Apache-2, NES em JS) | variam | rodam jogos, mas não trazem as ROMs |
 
 Sugestão de próximos jogos (por qualidade da referência): **Pac-Man** (já no plano), **Space Invaders**, **Asteroids**, **Tetris**.
+
+
+## Frogger — "Sapo na Travessia" (12/12/2026)
+- Pasta `frogger/`: `engine.js` (regras, sem tela), `index.html` (tela, sons, controles), `teste.js` (robô; `node frogger/teste.js`).
+- Regras (conferidas em `stamina/frogger-gameduino` e `denodell/frogger`, só lidas, nada copiado): 13 fileiras, 5 casinhas, 30 s por sapo, +10 avanço, +50 casinha, +10×segundos, +1000 fase, +200 mosca/sapa, vida extra a cada 20.000, tartarugas que mergulham, jacaré (fase 2+), cobras e jacaré na casinha (fase 3+), mais rápido a cada fase.
+- Testado: robô perfeito vence casinhas nas fases 1,2,3,5,8; parado perde por tempo; aleatório não quebra. NÃO testado: humano jogando, som real, iPhone real.
+- Controles: setas/WASD, botões na tela (celular), deslizar o dedo, toque = pula para frente.
