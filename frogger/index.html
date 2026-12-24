@@ -15,6 +15,7 @@
 </head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
+<script src="../barra.js"></script>
 <script src="../musica.js"></script>
 <script src="engine.js"></script>
 <script>
@@ -88,7 +89,7 @@ function layout() {
 }
 function resize() {
   layout();
-  const vw = innerWidth, vh = innerHeight, s = Math.min(vw / W, vh / CH);
+  const vw = innerWidth, vh = innerHeight - BARRA_H, s = Math.min(vw / W, vh / CH);
   const cssW = Math.floor(W * s), cssH = Math.floor(CH * s), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   canvas.style.width = cssW + 'px'; canvas.style.height = cssH + 'px';
   canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
@@ -321,7 +322,6 @@ function drawHUD(c) {
   c.font = 'bold 26px "Trebuchet MS",system-ui,sans-serif'; c.fillStyle = '#7de3ff'; c.fillText(String(g.level), 430, 48);
   // vidas
   for (let i = 0; i < Math.min(g.lives, 6); i++) { c.save(); c.translate(484 + (i % 3) * 24, 22 + Math.floor(i / 3) * 24); c.scale(0.6, 0.6); frogShape(c, 0.62, '#37d63a', '#bff08a'); c.restore(); }
-  c.textAlign = 'center'; c.font = '20px system-ui'; c.fillStyle = Snd.muted ? 'rgba(255,255,255,0.35)' : '#cfe8ff'; c.fillText(Snd.muted ? '🔇' : '🔊', 536, 66);
   // barra de tempo
   if (g.state !== 'attract' && g.state !== 'over') {
     const k = Math.max(0, g.timer / E.TIME), low = g.timer < 6;
@@ -406,7 +406,6 @@ const swipes = new Map();
 canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault(); Snd.init(); canvas.focus();
   const [x, y] = toLogical(e);
-  if (y < HUD && x > 510) { Snd.toggle(); return; }
   if (paused) { paused = false; return; }
   if (startIfNeeded()) return;
   const k = padHit(x, y); if (k) { padDown = k; g.press(k); setTimeout(() => { if (padDown === k) padDown = null; }, 130); return; }
@@ -448,7 +447,9 @@ function handleEvents() {
 }
 
 let last = performance.now();
+Barra.conectar({ pausar() { if (paused) paused = false; else if (g.state === 'play') paused = true; }, mudo() { Snd.init(); Snd.toggle(); }, sair() { if (g.state === 'play' && !paused) paused = true; if (!(g.state === 'play') || confirm('Sair do jogo e voltar ao menu?')) location.href = '../'; } });
 function frame(now) {
+  Barra.atualiza(paused, Snd.muted);
   let dt = (now - last) / 1000; last = now; if (dt > 0.05) dt = 0.05;
   if (!paused) g.update(dt);
   handleEvents();

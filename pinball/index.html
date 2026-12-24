@@ -15,6 +15,7 @@
 </head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
+<script src="../barra.js"></script>
 <script src="../musica.js"></script>
 <script src="engine.js"></script>
 <script>
@@ -113,7 +114,6 @@ function startIfNeeded() {
 canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault(); Snd.init(); canvas.focus();
   const z = zoneOf(e);
-  if (z === 'm') { Snd.toggle(); return; }
   if (paused) { paused = false; return; }
   if (startIfNeeded()) return;
   ptrs.set(e.pointerId, z); try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
@@ -270,7 +270,7 @@ function buildBG() {
 }
 
 function resize() {
-  const vw = innerWidth, vh = innerHeight, s = Math.min(vw / CW, vh / CH);
+  const vw = innerWidth, vh = innerHeight - BARRA_H, s = Math.min(vw / CW, vh / CH);
   const cssW = Math.floor(CW * s), cssH = Math.floor(CH * s), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   canvas.style.width = cssW + 'px'; canvas.style.height = cssH + 'px';
   canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
@@ -525,7 +525,6 @@ function drawHUD(c) {
     if (cur || g.state === 'attract') { c.shadowColor = '#ff2a10'; c.shadowBlur = 8; } c.fill(); c.shadowBlur = 0;
   }
   c.textAlign = 'right'; c.font = lab; c.fillStyle = DIM; c.fillText('MELHOR ' + fmt(Math.max(g.high, 0)), 470, 66);
-  c.textAlign = 'center'; c.font = '22px system-ui'; c.fillStyle = Snd.muted ? 'rgba(255,255,255,0.35)' : '#cfe8ff'; c.fillText(Snd.muted ? '🔇' : '🔊', 520, 36);
   c.textAlign = 'center'; c.font = lab; c.fillStyle = DIM; c.fillText('NÍVEL', 306, 18);
   c.font = 'bold 30px "Trebuchet MS",system-ui,sans-serif'; c.fillStyle = '#ff8a2a'; c.shadowColor = '#ff5a10'; c.shadowBlur = 10; c.fillText(String(g.level), 306, 48); c.shadowBlur = 0;
   c.textAlign = 'left';
@@ -640,7 +639,9 @@ function handleEvents() {
 }
 
 let last = performance.now();
+Barra.conectar({ pausar() { if (paused) paused = false; else if (g.state === 'play' || g.state === 'ready') paused = true; }, mudo() { Snd.init(); Snd.toggle(); }, sair() { if (g.state === 'play' || g.state === 'ready' && !paused) paused = true; if (!(g.state === 'play' || g.state === 'ready') || confirm('Sair do jogo e voltar ao menu?')) location.href = '../'; } });
 function frame(now) {
+  Barra.atualiza(paused, Snd.muted);
   let dt = (now - last) / 1000; last = now; if (dt > 0.05) dt = 0.05;
   readInput();
   if (!paused) g.update(dt);

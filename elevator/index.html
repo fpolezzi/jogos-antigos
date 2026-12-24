@@ -15,6 +15,7 @@
 </head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
+<script src="../barra.js"></script>
 <script src="../musica.js"></script>
 <script src="engine.js"></script>
 <script>
@@ -84,7 +85,7 @@ const Snd = (() => {
 function resize() {
   const touch = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || innerWidth / innerHeight < 0.9;
   PAD = touch ? 215 : 0; CH = VY + VH + PAD;
-  const s = Math.min(innerWidth / W, innerHeight / CH), cssW = Math.floor(W * s), cssH = Math.floor(CH * s), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const s = Math.min(innerWidth / W, (innerHeight - BARRA_H) / CH), cssW = Math.floor(W * s), cssH = Math.floor(CH * s), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   canvas.style.width = cssW + 'px'; canvas.style.height = cssH + 'px'; canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr); K = canvas.width / W;
 }
 addEventListener('resize', resize);
@@ -287,7 +288,6 @@ function drawHUD(c) {
   c.font = lab; c.fillStyle = '#8f98c0'; c.fillText('ANDAR', 336, 15); c.font = 'bold 22px system-ui'; c.fillStyle = '#fff'; c.fillText(String(Math.round(g.p.y)), 336, 40);
   c.textAlign = 'right'; c.font = lab; c.fillStyle = '#8f98c0'; c.fillText('VIDAS', 468, 15); for (let i = 0; i < Math.max(0, g.lives); i++) { c.fillStyle = '#ff4a5a'; c.font = '18px system-ui'; c.fillText('♥', 468 - i * 20, 40); }
   c.font = lab; c.fillStyle = '#8f98c0'; c.fillText('MELHOR ' + fmt(Math.max(g.high, g.score)), 468, 52);
-  c.textAlign = 'center'; c.font = '20px system-ui'; c.fillStyle = Snd.muted ? 'rgba(255,255,255,0.35)' : '#cfe8ff'; c.fillText(Snd.muted ? '🔇' : '🔊', 528, 34);
 }
 let padHeld = {};
 const PADBTN = { l: [66, 108, 108, 58, '◀'], r: [214, 108, 108, 58, '▶'], u: [140, 42, 108, 50, '▲'], d: [140, 174, 108, 50, '▼'], jump: [352, 140, 84, 'PULAR'], fire: [478, 112, 100, 'ATIRAR'] };
@@ -358,7 +358,6 @@ const ptrs = new Map();
 function applyPad() { padHeld = {}; ['l', 'r', 'u', 'd'].forEach(k => g.input[k] = held[k] ? 1 : 0); ptrs.forEach(k => { padHeld[k] = 1; if (['l', 'r', 'u', 'd'].includes(k)) g.input[k] = 1; }); }
 canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault(); Snd.init(); canvas.focus(); const [x, y] = toLogical(e);
-  if (y < HUD && x > 505) { Snd.toggle(); return; }
   if (paused) { paused = false; return; } if (startIfNeeded()) return;
   const k = padHit(x, y);
   if (k) { ptrs.set(e.pointerId, k); try { canvas.setPointerCapture(e.pointerId); } catch (_) {} if (k === 'jump') g.press('jump'); if (k === 'fire') g.press('fire'); if (k === 'u') g.press('u'); applyPad(); }
@@ -399,7 +398,9 @@ function musicTension() {   // sobe quando há guarda na vista no mesmo andar ou
   return t;
 }
 let last = performance.now();
+Barra.conectar({ pausar() { if (paused) paused = false; else if (g.state === 'play') paused = true; }, mudo() { Snd.init(); Snd.toggle(); }, sair() { if (g.state === 'play' && !paused) paused = true; if (!(g.state === 'play') || confirm('Sair do jogo e voltar ao menu?')) location.href = '../'; } });
 function frame(now) {
+  Barra.atualiza(paused, Snd.muted);
   let dt = (now - last) / 1000; last = now; if (dt > 0.05) dt = 0.05;
   if (!paused) { if (held.fire && g.state === 'play') g.press('fire'); ptrs.forEach(k => { if (k === 'fire' && g.state === 'play') g.press('fire'); }); g.update(dt); }
   Snd.song(!paused && g.state === 'play' ? 'agente' : null, musicTension());

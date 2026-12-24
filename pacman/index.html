@@ -15,6 +15,7 @@
 </head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
+<script src="../barra.js"></script>
 <script src="../musica.js"></script>
 <script src="engine.js"></script>
 <script>
@@ -74,7 +75,7 @@ const Snd = (() => {
 function resize() {
   const touch = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || innerWidth / innerHeight < 0.85;
   PAD = touch ? 205 : 0; CH = HUD + MH + FOOT + PAD;
-  const s = Math.min(innerWidth / W, innerHeight / CH), cssW = Math.floor(W * s), cssH = Math.floor(CH * s), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const s = Math.min(innerWidth / W, (innerHeight - BARRA_H) / CH), cssW = Math.floor(W * s), cssH = Math.floor(CH * s), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   canvas.style.width = cssW + 'px'; canvas.style.height = cssH + 'px'; canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr); K = canvas.width / W;
   mazeCache = {};
 }
@@ -207,7 +208,6 @@ function drawAll() {
   c.textAlign = 'center'; c.font = 'bold 11px "Trebuchet MS",system-ui,sans-serif'; c.fillStyle = '#9fb4ff'; c.fillText('MELHOR', W / 2, 16);
   c.font = 'bold 24px ui-monospace,Menlo,Consolas,monospace'; c.fillStyle = '#ffe14a'; c.fillText(fmt(Math.max(g.high, g.score)), W / 2, 40);
   c.textAlign = 'right'; c.font = 'bold 11px "Trebuchet MS",system-ui,sans-serif'; c.fillStyle = '#9fb4ff'; c.fillText('FASE', W - 56, 16); c.font = 'bold 24px ui-monospace,Menlo,Consolas,monospace'; c.fillStyle = '#7de3ff'; c.fillText(String(g.level), W - 56, 40);
-  c.textAlign = 'center'; c.font = '20px system-ui'; c.fillStyle = Snd.muted ? 'rgba(255,255,255,0.35)' : '#cfe8ff'; c.fillText(Snd.muted ? '🔇' : '🔊', W - 24, 34);
   // rodapé: vidas e frutas das fases
   const fy = HUD + MH + FOOT / 2;
   for (let i = 0; i < Math.max(0, g.lives - 1); i++) drawChomper(c, 26 + i * 28, fy, 1, 0.9);
@@ -270,7 +270,6 @@ const toLogical = (e) => { const r = canvas.getBoundingClientRect(); return [(e.
 const ptr = new Map();
 canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault(); Snd.init(); canvas.focus(); const [x, y] = toLogical(e);
-  if (y < HUD && x > W - 50) { Snd.toggle(); return; }
   if (paused) { paused = false; return; } if (startIfNeeded()) return;
   const k = padHit(x, y);
   if (k) { padHeld = {}; padHeld[k] = 1; g.press(PDIR[k]); ptr.set(e.pointerId, { pad: k }); }
@@ -309,7 +308,9 @@ function sirenState() {
   else Snd.siren('run', 1 - g.dotsLeft / g.totalDots);
 }
 let last = performance.now();
+Barra.conectar({ pausar() { if (paused) paused = false; else if (g.state === 'play') paused = true; }, mudo() { Snd.init(); Snd.toggle(); }, sair() { if (g.state === 'play' && !paused) paused = true; if (!(g.state === 'play') || confirm('Sair do jogo e voltar ao menu?')) location.href = '../'; } });
 function frame(now) {
+  Barra.atualiza(paused, Snd.muted);
   let dt = (now - last) / 1000; last = now; if (dt > 0.05) dt = 0.05;
   if (!paused) g.update(dt);
   Snd.song(!paused && g.state === 'play' && g.freezeT <= 0 ? 'comecome' : null, g.frT > 0 ? 1 : 0);
