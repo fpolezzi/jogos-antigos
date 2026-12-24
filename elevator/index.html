@@ -301,7 +301,7 @@ function drawPad(c) {
     if (round) { c.beginPath(); c.arc(b[0], y0 + b[1], b[2] / 2, 0, TAU); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.font = 'bold 15px "Trebuchet MS",system-ui'; c.textAlign = 'center'; c.fillText(b[3], b[0], y0 + b[1] + 5); }
     else { rr(c, b[0] - b[2] / 2, y0 + b[1] - b[3] / 2, b[2], b[3], 14); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.font = 'bold 28px system-ui'; c.textAlign = 'center'; c.fillText(b[4], b[0], y0 + b[1] + 10); }
   });
-  c.fillStyle = 'rgba(255,255,255,0.5)'; c.font = '11px system-ui'; c.textAlign = 'center'; c.fillText('▲ entra na porta / chama o elevador / sobe    ▼ agacha / desce / sai da sala', W / 2, y0 + PAD - 4);
+  c.fillStyle = 'rgba(255,255,255,0.5)'; c.font = '14px system-ui'; c.textAlign = 'center'; c.fillText('▲ entra na porta e chama o elevador   ▼ agacha e sai da sala', W / 2, y0 + PAD - 4);
 }
 function padHit(x, y) {
   if (!PAD) return null; const y0 = VY + VH;
@@ -330,9 +330,9 @@ function drawAll() {
     { t: 'AGENTE', s: 72, c: '#ffd34a', y: 120, glow: 1 }, { t: 'NO PRÉDIO', s: 56, c: '#7de3ff', y: 184, glow: 1 },
     { t: 'TOQUE PARA JOGAR', s: 26, c: '#41e06d', y: 262, glow: 1 },
     { t: 'Entre nas portas VERMELHAS e pegue os documentos', s: 16, c: '#ff8a7a', y: 330 }, { t: 'Depois saia pelo térreo. Cuidado com os guardas!', s: 16, c: '#cfe8ff', y: 354 },
-    { t: 'Elevador: fique dentro e use ▲ ▼  •  Agache para a bala passar', s: 15, c: '#cfe8ff', y: 396 }, { t: 'Pule e atire na lâmpada para escurecer o andar', s: 15, c: '#cfe8ff', y: 418 },
-    { t: 'Pule na cabeça do guarda para derrubá-lo', s: 15, c: '#cfe8ff', y: 440 },
-    { t: 'Mac: setas  •  Espaço = pular  •  F ou Enter = atirar', s: 15, c: '#ffe36a', y: 486 }, { t: 'Celular: botões na tela', s: 15, c: '#ffe36a', y: 508 }]);
+    { t: 'No elevador, fique dentro e use ▲ ▼', s: 17, c: '#cfe8ff', y: 400 },
+    { t: 'Atire na lâmpada para escurecer o andar', s: 17, c: '#cfe8ff', y: 428 },
+    { t: PAD > 0 ? 'Use os botões na tela' : 'Setas andam • Espaço pula • F atira', s: 20, c: '#ffe36a', y: 490 }]);
   else if (g.state === 'over') { const L = [{ t: 'FIM DE JOGO', s: 52, c: '#ff6e6e', y: 190, glow: 1 }, { t: fmt(g.score), s: 60, c: '#ffd34a', y: 276, glow: 1 }]; L.push(g.newRecord ? { t: 'NOVO RECORDE!', s: 28, c: '#41e06d', y: 330, glow: 1 } : { t: 'Melhor: ' + fmt(g.high), s: 22, c: '#cfe8ff', y: 330 }); if (g.stateT > 1.2) L.push({ t: 'TOQUE PARA JOGAR DE NOVO', s: 24, c: '#ffe36a', y: 410, glow: 1 }); overlay(c, L); }
   else if (g.state === 'clear') overlay(c, [{ t: 'PRÉDIO LIMPO!', s: 52, c: '#41e06d', y: 200, glow: 1 }, { t: '+' + fmt(g.bonus || 0), s: 44, c: '#ffd34a', y: 270, glow: 1 }, { t: 'Próximo prédio: ' + (g.level + 1) + ' (' + (E.info(g.level + 1).floors) + ' andares)', s: 20, c: '#cfe8ff', y: 330 }]);
   else if (paused) overlay(c, [{ t: 'PAUSA', s: 60, c: '#7de3ff', y: 250, glow: 1 }, { t: 'Toque para continuar', s: 22, c: '#ffe36a', y: 310 }]);

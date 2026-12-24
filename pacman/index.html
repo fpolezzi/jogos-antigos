@@ -231,9 +231,9 @@ function overlayTitle(c) {
   [0, 1, 2, 3].forEach(i => drawGhost(c, W / 2 - 20 + i * 36 + Math.sin(t * 2 + i) * 4, 120, { id: i, st: 'out', fr: false, dir: 1 }, t, false));
   c.font = 'bold 60px "Trebuchet MS",system-ui,sans-serif'; c.fillStyle = '#ffe14a'; c.shadowColor = '#ff9a00'; c.shadowBlur = 18; c.fillText('COME-COME', W / 2, 210); c.shadowBlur = 0;
   c.font = 'bold 24px "Trebuchet MS",system-ui,sans-serif'; c.fillStyle = '#41e06d'; c.shadowColor = '#41e06d'; c.shadowBlur = Math.abs(Math.sin(t * 3)) * 14; c.fillText('TOQUE PARA JOGAR', W / 2, 275); c.shadowBlur = 0;
-  c.font = '16px "Trebuchet MS",system-ui,sans-serif'; c.fillStyle = '#cfe8ff';
-  ['Coma todas as bolinhas do labirinto.', 'Fuja dos 4 fantasmas: cada um persegue de um jeito.', 'Pílula grande: os fantasmas ficam azuis e você os come!', 'Frutas aparecem no meio e valem pontos extras.'].forEach((s, i) => c.fillText(s, W / 2, 335 + i * 26));
-  c.fillStyle = '#ffe36a'; c.fillText('Mac: setas ou WASD  •  Celular: deslize o dedo ou use os botões', W / 2, 470);
+  c.font = '19px "Trebuchet MS",system-ui,sans-serif'; c.fillStyle = '#cfe8ff';
+  ['Coma todas as bolinhas.', 'Fuja dos 4 fantasmas.', 'Pílula grande: agora você come os fantasmas!'].forEach((s, i) => c.fillText(s, W / 2, 340 + i * 32));
+  c.fillStyle = '#ffe36a'; c.font = 'bold 20px "Trebuchet MS",system-ui,sans-serif'; c.fillText(PAD > 0 ? 'Deslize o dedo ou use os botões' : 'Use as setas do teclado', W / 2, 460);
   c.restore();
 }
 const PADBTN = { u: [W / 2, 46, 92, 60, '▲'], l: [W / 2 - 112, 108, 92, 60, '◀'], r: [W / 2 + 112, 108, 92, 60, '▶'], d: [W / 2, 170, 92, 60, '▼'] };

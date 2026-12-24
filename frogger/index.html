@@ -376,9 +376,8 @@ function drawAll() {
       { t: 'SAPO', s: 78, c: '#52e07a', y: 150, glow: 1 }, { t: 'NA TRAVESSIA', s: 52, c: '#7de3ff', y: 215, glow: 1 },
       { t: 'TOQUE PARA JOGAR', s: 26, c: '#ffe36a', y: 300, glow: 1 },
       { t: 'Leve 5 sapos até as casinhas lá em cima', s: 17, c: '#cfe8ff', y: 370 },
-      { t: 'Desvie dos carros e pule nos troncos e tartarugas', s: 17, c: '#cfe8ff', y: 396 },
-      { t: 'Celular: botões embaixo, ou deslize o dedo', s: 17, c: '#cfe8ff', y: 446 },
-      { t: 'Mac: setas ou W A S D', s: 17, c: '#cfe8ff', y: 472 }
+      { t: 'Desvie dos carros e pule nos troncos', s: 17, c: '#cfe8ff', y: 396 },
+      { t: PAD > 0 ? 'Use os botões ou deslize o dedo' : 'Use as setas do teclado', s: 20, c: '#ffe36a', y: 452 }
     ]);
   } else if (g.state === 'over') {
     const L = [{ t: 'FIM DE JOGO', s: 54, c: '#ff6e6e', y: 190, glow: 1 }, { t: fmt(g.score), s: 62, c: '#ffe36a', y: 280, glow: 1 }];

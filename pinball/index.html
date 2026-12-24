@@ -99,6 +99,7 @@ const Snd = (() => {
 /* ---------- entrada: teclado, toque, mouse ---------- */
 const keys = {};
 const ptrs = new Map();
+const TOUCH = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
 let paused = false;
 const zoneOf = (e) => {
   const r = canvas.getBoundingClientRect();
@@ -583,10 +584,14 @@ function drawAll() {
     overlay(c, [
       { t: 'PINBALL', s: 76, c: '#7de3ff', y: 270, glow: 1 }, { t: 'ESPACIAL', s: 76, c: '#ff6ec7', y: 350, glow: 1 },
       { t: 'TOQUE NA TELA PARA JOGAR', s: 24, c: '#ffe36a', y: 470, glow: 1 },
-      { t: 'Celular: toque na metade ESQUERDA ou DIREITA', s: 16, c: '#cfe8ff', y: 550 }, { t: 'para mexer os flippers', s: 16, c: '#cfe8ff', y: 574 },
-      { t: 'Mola: segure embaixo à direita e solte', s: 16, c: '#cfe8ff', y: 614 },
-      { t: 'Mac: setas ← → (ou Z e /)  •  Espaço = mola', s: 16, c: '#cfe8ff', y: 664 },
-      { t: 'X e . empurram a mesa (cuidado com o TILT)', s: 16, c: '#cfe8ff', y: 690 }
+      ...(TOUCH ? [
+        { t: 'Toque na metade ESQUERDA ou DIREITA', s: 20, c: '#cfe8ff', y: 556 }, { t: 'da tela para mexer as pás', s: 20, c: '#cfe8ff', y: 584 },
+        { t: 'Para lançar: segure embaixo à direita e solte', s: 20, c: '#ffe36a', y: 640 }
+      ] : [
+        { t: 'Setas ← → mexem as pás', s: 20, c: '#cfe8ff', y: 556 },
+        { t: 'Espaço: segure e solte para lançar a bola', s: 20, c: '#ffe36a', y: 600 },
+        { t: 'X e . sacodem a mesa (sem exagerar)', s: 18, c: '#cfe8ff', y: 650 }
+      ])
     ]);
   } else if (g.state === 'over') {
     const lines = [{ t: 'FIM DE JOGO', s: 56, c: '#ff6ec7', y: 300, glow: 1 }, { t: fmt(g.score), s: 64, c: '#ffb21e', y: 400, glow: 1 }];
@@ -621,7 +626,7 @@ function handleEvents() {
       case 'ballLost': Snd.ballLost(); spark(e.x, 985, 10, 10, 160); break;
       case 'bonus': setTimeout(() => Snd.bonus(), 450); break;
       case 'nudge': Snd.nudge(); break;
-      case 'tilt': Snd.tilt(); banner('TILT!', 'sem bônus nesta bola', 0); shakeT = 0.6; shakeAmp = 10; break;
+      case 'tilt': Snd.tilt(); banner('SACUDIU DEMAIS!', 'sem bônus nesta bola', 0); shakeT = 0.6; shakeAmp = 10; break;
       case 'armed': Snd.armed(); ring(425, 470, 48, true); break;
       case 'multiball': Snd.multiball(); banner('MULTIBOLA!', e.n + ' bolas — pontos x2', 48); fireworks(5, 30); flashA = 0.6; shakeT = 0.5; shakeAmp = 8; ring(e.x, e.y, 48, true); break;
       case 'multiEnd': Snd.multiEnd(); break;
