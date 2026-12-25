@@ -9,7 +9,9 @@ Windows), **Pac-Man** e **Paciência**. Pedido do Fabio em 12/12/2026. **Leia o 
 - Ele manda fotos da tela pelo iPhone (Controle Remoto). Mostre o visual (print) antes de seguir; rascunho feio é reprovado.
 - Nunca digitar senhas, criar contas, nem mostrar chaves. Não instalar nada sem o "sim" dele.
 - Commit e push automáticos ao GitHub depois de conferir que funciona (nunca chaves/.env). Repositório: https://github.com/fpolezzi/jogos-antigos (público, criado em 12/12/2026 com o OK do Fabio).
-  No ar (GitHub Pages, atualiza sozinho a cada push na main): https://fpolezzi.github.io/jogos-antigos/
+  **Endereço oficial (dar sempre este ao Fabio, desde 24/12/2026): https://jogosantigos.100ideias.com.br** (Pinball em `/pinball/` etc.).
+  Os arquivos ficam no GitHub Pages (atualiza sozinho a cada push na main): https://fpolezzi.github.io/jogos-antigos/ (continua funcionando).
+  O endereço oficial é uma ponte na Cloudflare (`endereco/`, Worker `jogos-antigos`); só republicar com `cd endereco && wrangler deploy` se a ponte mudar.
 
 ## Por que este projeto existe
 Um jogo que eu montei antes para ele "ficou muito aquém", porque foi feito de cabeça, sem ver como o original

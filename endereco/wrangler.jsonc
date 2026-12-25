@@ -1,0 +1,9 @@
+{
+  // publicar: cd endereco && wrangler deploy
+  "name": "jogos-antigos",
+  "main": "ponte.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "jogosantigos.100ideias.com.br", "custom_domain": true }]
+}
