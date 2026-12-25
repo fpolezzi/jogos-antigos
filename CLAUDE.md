@@ -30,3 +30,6 @@ Ele pode escolher por qual dos 3 jogos começar.
 
 ## Ferramentas
 - Impeccable (design) está instalado no projeto `portfolio`; pode ser instalado aqui se ele quiser.
+
+## Conversa única desde 25/12/2026
+Este projeto agora é tratado na conversa **Jogos Clássicos** (`~/Projetos/jogos-classicos`, ler o `CLAUDE.md` de lá).
