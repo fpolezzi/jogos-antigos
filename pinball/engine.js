@@ -60,6 +60,12 @@
     seg(232, 62, 232, 104, { kind: 'rubber', e: 0.5 });
     seg(292, 62, 292, 104, { kind: 'rubber', e: 0.5 });
 
+    // rampas: laterais fixas (a bola que vem de cima desvia; a que vem de baixo sobe)
+    segM(114, 392, 111, 322, { e: 0.35, kind: 'rampside' });
+    segM(111, 322, 132, 292, { e: 0.35, kind: 'rampside' });
+    segM(132, 292, 156, 322, { e: 0.35, kind: 'rampside' });
+    segM(156, 322, 166, 392, { e: 0.35, kind: 'rampside' });
+
     // bumpers
     [[196, 235], [328, 235], [262, 325]].forEach((p, i) =>
       circles.push({ x: p[0], y: p[1], r: 27, e: 0.6, kick: 560, kind: 'bumper', tag: i, hit: -9 }));
@@ -84,7 +90,29 @@
     // asteroide móvel (aparece a partir do nível 2)
     const rock = { cx: 262, cy: 438, A: 88, w: 1, t: 0, x: 262, y: 438, vx: 0, r: 17, e: 0.85, kick: 360,
       kind: 'rock', active: false, hit: -9 };
-    return { segs, circles, sensors, holes, flippers, rock };
+    return { segs, circles, sensors, holes, flippers, rock, ramps: [makeRamp(false), makeRamp(true)] };
+  }
+
+  // ---- rampas: a bola sobe por um caminho com altura (z) e volta por cima, até a raia do flipper ----
+  const RAMP_PTS = [[140, 392, 0], [137, 345, 20], [128, 298, 42], [106, 264, 54], [76, 256, 57], [52, 278, 56], [43, 322, 54],
+    [41, 420, 49], [41, 540, 43], [46, 612, 38], [64, 662, 33], [81, 700, 29]];
+  function makeRamp(mirror) {
+    const P = RAMP_PTS.map(p => [mirror ? MIR - p[0] : p[0], p[1], p[2]]), pts = [];
+    const cr = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+    for (let i = 0; i < P.length - 1; i++) {
+      const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
+      for (let k = 0; k < 12; k++) pts.push([0, 1, 2].map(j => cr(p0[j], p1[j], p2[j], p3[j], k / 12)));
+    }
+    pts.push(P[P.length - 1].slice());
+    const len = [0];
+    for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]));
+    return { mirror, tag: mirror ? 1 : 0, pts, len, total: len[len.length - 1], hit: -9, n: 0, cx: mirror ? MIR - 140 : 140 };
+  }
+  // ponto e direção do caminho na distância s
+  function rampAt(rp, s) {
+    let i = 1; while (i < rp.len.length - 1 && rp.len[i] < s) i++;
+    const a = rp.pts[i - 1], b = rp.pts[i], l = rp.len[i] - rp.len[i - 1] || 1, t = Math.max(0, Math.min(1, (s - rp.len[i - 1]) / l));
+    return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, z: a[2] + (b[2] - a[2]) * t, dx: (b[0] - a[0]) / l, dy: (b[1] - a[1]) / l, dz: (b[2] - a[2]) / l };
   }
 
   const BUMP_PTS = [500, 1000, 1500, 2000];
@@ -92,16 +120,17 @@
   const SINK_PTS = [2500, 5000, 7500];
 
   // ---- desafios (missões): cada um dá um nível novo ----
-  const MISSIONS = ['bumper', 'sling', 'lanes', 'holes', 'banks', 'multi', 'rock'];   // do mais fácil ao mais difícil
+  const MISSIONS = ['bumper', 'sling', 'lanes', 'holes', 'ramps', 'banks', 'multi', 'rock'];   // do mais fácil ao mais difícil
   function makeMission(level) {
     const type = MISSIONS[(level - 1) % MISSIONS.length], k = Math.floor((level - 1) / MISSIONS.length);
     let goal, text;
     switch (type) {
       case 'lanes': goal = 1 + k; text = goal > 1 ? 'Acenda as 3 raias do topo ' + goal + ' vezes' : 'Acenda as 3 raias do topo'; break;
-      case 'bumper': goal = 6 + 4 * level; text = 'Acerte ' + goal + ' bumpers'; break;
+      case 'bumper': goal = 4 + 2 * level; text = 'Acerte os batedores ' + goal + ' vezes'; break;
       case 'banks': goal = 1 + k; text = goal > 1 ? 'Complete os alvos de um lado ' + goal + ' vezes' : 'Complete os 3 alvos de um lado'; break;
-      case 'sling': goal = 4 + level; text = 'Acerte ' + goal + ' estilingues'; break;
+      case 'sling': goal = 4 + level; text = 'Acerte os triângulos ' + goal + ' vezes'; break;
       case 'holes': goal = 2 + k + 1; text = 'Entre ' + goal + ' vezes nos buracos'; break;
+      case 'ramps': goal = 2 + k; text = 'Suba ' + goal + ' vezes nas rampas'; break;
       case 'multi': goal = 1; text = 'Faça uma MULTIBOLA (Buraco Negro)'; break;
       default: goal = 3 + k; text = 'Acerte o asteroide ' + goal + ' vezes'; break;
     }
@@ -121,9 +150,9 @@
       bumpHits: 0, bonusBase: 0, bonusMult: 1,
       lanes: [false, false, false], tgt: [false, false, false, false, false, false],
       inl: [0, 0], lastBonus: 0, high: opts.high || 0, newRecord: false,
-      launchT: 0, ballTime: 0,
+      launchT: 0, ballTime: 0, saved: false,
       level: 1, mission: makeMission(1), multi: false, armed: false, multiT: 0, jackpots: 0,
-      gravity: G0, armHits: 0
+      gravity: G0, armHits: 0, rampCombo: 0, rampT: -99
     };
     Object.defineProperty(g, 'ball', { get() { return g.balls[0] || g.lastBall || null; } });
 
@@ -135,7 +164,7 @@
     function later(fn, sec) { timers.push({ t: g.time + sec, fn }); }
 
     function newBall(x, y, vx, vy) {
-      return { x, y, vx: vx || 0, vy: vy || 0, cap: null, still: 0, trail: [], ins: [], pinned: false, born: g.time };
+      return { x, y, vx: vx || 0, vy: vy || 0, cap: null, still: 0, trail: [], ins: [], pinned: false, born: g.time, z: 0, ramp: null };
     }
     function resetBalls() {
       g.balls = [newBall(522.5, LANE_REST, 0, 0)];
@@ -167,11 +196,11 @@
     }
 
     g.start = function () {
-      g.score = 0; g.ballNo = 1; g.state = 'ready'; g.stateT = 0; g.tilted = false; g.nudge = 0;
+      g.score = 0; g.saved = false; g.ballNo = 1; g.state = 'ready'; g.stateT = 0; g.tilted = false; g.nudge = 0;
       g.bumpHits = 0; g.bonusBase = 0; g.bonusMult = 1; g.newRecord = false;
       g.lanes = [false, false, false]; g.tgt = [false, false, false, false, false, false];
       g.T.holes.forEach(h => { h.n = 0; h.cd = 0; });
-      g.level = 1; g.mission = makeMission(1); g.multi = false; g.armed = false; g.armHits = 0; g.jackpots = 0; applyLevel();
+      g.level = 1; g.mission = makeMission(1); g.multi = false; g.armed = false; g.armHits = 0; g.jackpots = 0; g.rampCombo = 0; g.rampT = -99; applyLevel();
       g.lastBall = null; resetBalls(); say('SEGURE A MOLA E SOLTE', 4); emit('start');
     };
 
@@ -266,7 +295,7 @@
               g.bonusBase += 100;
               add(BUMP_PTS[lvl - 1], b.x, b.y);
               emit('bumper', { tag: c.tag, x: c.x + nx * c.r, y: c.y + ny * c.r, lvl });
-              if (g.bumpHits % 15 === 0 && lvl > 1) say('BUMPERS NÍVEL ' + lvl + '!', 2);
+              if (g.bumpHits % 15 === 0 && lvl > 1) say('BATEDORES NÍVEL ' + lvl + '!', 2);
               progress('bumper');
               if (g.armHits >= 20) { g.armHits = 0; arm('bumpers'); }
             }
@@ -309,7 +338,7 @@
     // bolas batendo uma na outra (multibola)
     function ballVsBall(a, b) {
       const dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy, rs = 2 * R;
-      if (d2 >= rs * rs || a.cap || b.cap) return;
+      if (d2 >= rs * rs || a.cap || b.cap || a.ramp || b.ramp) return;
       const d = Math.sqrt(d2) || 1e-6, nx = dx / d, ny = dy / d, pen = (rs - d) / 2;
       a.x -= nx * pen; a.y -= ny * pen; b.x += nx * pen; b.y += ny * pen;
       const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
@@ -330,7 +359,7 @@
       const sp = Math.hypot(b.vx, b.vy);
       for (const h of T.holes) {
         if (h.cd > g.time) continue;
-        if (Math.hypot(b.x - h.x, b.y - h.y) < h.r * (h.kind === 'sink' && g.armed ? 1.3 : 0.85) && sp < 1500) {
+        if (Math.hypot(b.x - h.x, b.y - h.y) < h.r * (h.kind === 'sink' && g.armed ? 1.35 : 1.1) && sp < 1500) {
           b.cap = { h, until: g.time + h.hold, multi: false }; b.x = h.x; b.y = h.y; b.vx = b.vy = 0;
           g.bonusBase += 500;
           if (h.kind === 'kickout') {
@@ -372,6 +401,36 @@
       }
     }
 
+    // ---------- rampas ----------
+    function enterRamp(b) {
+      for (const rp of T.ramps) {
+        if (b.y < 388 && b.y > 335 && Math.abs(b.x - rp.cx) < 30 && b.vy < 0) {
+          b.ramp = { rp, s: Math.max(0, 392 - b.y), v: Math.hypot(b.vx * 0.7, b.vy) * 1.12, top: false };
+          emit('rampIn', { x: b.x, y: b.y, tag: rp.tag }); return true;
+        }
+      }
+      return false;
+    }
+    function rampStep(b) {
+      const q = b.ramp, rp = q.rp, p = rampAt(rp, q.s);
+      q.v += (g.gravity * p.dy - 500 * p.dz) * STEP; q.v *= 1 - 0.35 * STEP;
+      if (q.top && q.v > 620) q.v = 620;                     // desce com calma, dá para preparar o flipper
+      if (q.top && q.v < 90) q.v = 90;
+      q.s += q.v * STEP;
+      if (!q.top && p.y < 285 && q.s > rp.total * 0.24) {      // passou do alto: valeu a rampa
+        q.top = true; rp.hit = g.time; rp.n++; g.bonusBase += 300;
+        const combo = g.rampCombo && g.time - g.rampT < 9 ? Math.min(5, g.rampCombo + 1) : 1; g.rampCombo = combo; g.rampT = g.time;
+        add(3000 * combo, b.x, b.y); say(combo > 1 ? 'RAMPA EM SEQUÊNCIA x' + combo + '!' : 'RAMPA!', 1.8);
+        emit('ramp', { x: b.x, y: b.y, tag: rp.tag, combo }); progress('ramps');
+      }
+      if (q.s <= 0) {                                          // faltou força: volta por onde entrou
+        b.ramp = null; b.z = 0; b.x = rp.cx; b.y = 394; b.vx = (rng() - 0.5) * 60; b.vy = Math.max(60, -q.v); return;
+      }
+      const e = rampAt(rp, Math.min(q.s, rp.total));
+      b.x = e.x; b.y = e.y; b.z = e.z; b.vx = e.dx * q.v; b.vy = e.dy * q.v;
+      if (q.s >= rp.total) { b.ramp = null; b.vx = 0; b.vy = Math.min(260, Math.max(80, b.vy)); emit('rampOut', { x: b.x, y: b.y, tag: rp.tag }); }
+    }
+
     // ---------- passo de física ----------
     function substep() {
       for (const f of T.flippers) {
@@ -389,6 +448,8 @@
       const k = 1 - DRAG * STEP, gy = g.gravity * STEP;
       for (const b of g.balls) {
         if (b.cap || b.pinned) continue;
+        if (b.ramp) { rampStep(b); continue; }
+        if (b.z > 0) { b.fall = (b.fall || 0) + 1600 * STEP; b.z = Math.max(0, b.z - b.fall * STEP); if (!b.z) b.fall = 0; }
         b.vy += gy; b.vx *= k; b.vy *= k;
         const sp = Math.hypot(b.vx, b.vy);
         if (sp > MAXV) { b.vx *= MAXV / sp; b.vy *= MAXV / sp; }
@@ -401,6 +462,7 @@
           for (const f of T.flippers) if (collideFlipper(f, b)) any = true;
           if (!any) break;
         }
+        if (enterRamp(b)) continue;
         sensorsAndHoles(b);
       }
       if (g.balls.length > 1) for (let i = 0; i < g.balls.length; i++) for (let j = i + 1; j < g.balls.length; j++) ballVsBall(g.balls[i], g.balls[j]);
@@ -467,7 +529,7 @@
         }
         // bola parada em lugar errado: dá um empurrãozinho
         const sp = Math.hypot(b.vx, b.vy);
-        if (g.state === 'play' && !b.cap && sp < 6 && !(b.x > LANE_X)) {
+        if (g.state === 'play' && !b.cap && !b.ramp && sp < 6 && !(b.x > LANE_X)) {
           b.still += dt;
           const onFlipper = T.flippers.some(f => f.pressed && Math.hypot(b.x - f.px, b.y - f.py) < f.L + 30);
           if (b.still > (onFlipper ? 6 : 1.2)) { b.vx += (rng() < 0.5 ? -1 : 1) * 70; b.vy -= 40; b.still = 0; }
@@ -482,6 +544,8 @@
         const drained = g.state === 'play' && !b.cap && b.y > 990 && b.x < LANE_X + 5;
         if (!out && !drained) continue;
         if (out && g.balls.length === 1) { resetBalls(); if (g.state === 'play') g.state = 'ready'; continue; }
+        // "bola salva": caiu logo depois do lançamento, joga de novo (uma vez por bola)
+        if (g.balls.length === 1 && !g.tilted && !g.saved && g.time - g.launchT < 10) { g.saved = true; resetBalls(); g.state = 'ready'; g.stateT = 0; say('BOLA SALVA! JOGUE DE NOVO', 3); emit('ballSave'); continue; }
         g.lastBall = b; g.balls.splice(i, 1);
         if (g.balls.length === 0) loseBall();
         else {
@@ -495,7 +559,7 @@
     function loseBall() {
       g.state = 'drain'; g.stateT = 0; g.multi = false; g.armed = false;
       emit('drain');
-      if (g.tilted) { g.lastBonus = 0; say('TILT — SEM BÔNUS', 2.8); }
+      if (g.tilted) { g.lastBonus = 0; say('SACUDIU DEMAIS: SEM BÔNUS', 2.8); }
       else {
         g.lastBonus = g.bonusBase * g.bonusMult;
         if (g.lastBonus > 0) { g.score += g.lastBonus; say('BÔNUS ' + g.bonusBase.toLocaleString('pt-BR') + ' x' + g.bonusMult + ' = ' + g.lastBonus.toLocaleString('pt-BR'), 2.8); emit('bonus'); }
@@ -510,7 +574,7 @@
         say('', 0); emit('over');
         return;
       }
-      g.ballNo++; g.state = 'ready'; g.stateT = 0; g.tilted = false; g.nudge = 0;
+      g.ballNo++; g.saved = false; g.state = 'ready'; g.stateT = 0; g.tilted = false; g.nudge = 0;
       g.bonusBase = 0; g.bonusMult = 1; T.flippers.forEach(f => { f.pressed = false; });
       g.lastBall = null; resetBalls(); say('BOLA ' + g.ballNo, 2.2); emit('nextBall');
     }
@@ -518,15 +582,15 @@
     // empurrão na mesa (tilt)
     g.nudgeTable = function (dir) {
       if (g.state !== 'play' || g.tilted) return;
-      for (const b of g.balls) { if (b.cap) continue; if (dir === 0) b.vy -= 130; else b.vx += dir * 140; }
+      for (const b of g.balls) { if (b.cap || b.ramp) continue; if (dir === 0) b.vy -= 130; else b.vx += dir * 140; }
       g.nudge += 0.45; emit('nudge');
-      if (g.nudge > 1.4) { g.tilted = true; g.multi = false; T.flippers.forEach(f => { f.pressed = false; }); say('TILT!', 3); emit('tilt'); }
+      if (g.nudge > 1.4) { g.tilted = true; g.multi = false; T.flippers.forEach(f => { f.pressed = false; }); say('SACUDIU DEMAIS!', 3); emit('tilt'); }
       else if (g.nudge > 0.8) say('CUIDADO!', 1.2);
     };
 
     return g;
   }
 
-  const api = { create, buildTable, makeMission, W, H, R, G: G0, STEP, BALLS, LANE_X, MIR };
+  const api = { create, buildTable, rampAt, makeMission, W, H, R, G: G0, STEP, BALLS, LANE_X, MIR };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PinEngine = api;
 })(typeof self !== 'undefined' ? self : this);

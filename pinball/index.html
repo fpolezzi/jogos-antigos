@@ -10,11 +10,14 @@
   html,body{margin:0;height:100%;background:#03040a;overflow:hidden;overscroll-behavior:none;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
   body{display:flex;align-items:center;justify-content:center}
+  #palco{position:relative}
   canvas{display:block;touch-action:none;outline:none}
+  #gl{position:absolute;left:0;top:0;width:100%;height:100%}
+  #c{position:relative}
 </style>
 </head>
 <body>
-<canvas id="c" tabindex="0"></canvas>
+<div id="palco"><canvas id="gl"></canvas><canvas id="c" tabindex="0"></canvas></div>
 <script src="../barra.js"></script>
 <script src="../musica.js"></script>
 <script src="engine.js"></script>
@@ -26,6 +29,10 @@ const HEAD = 78, CW = 560, CH = 1000 + HEAD;
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 let K = 1, bg = null;                       // escala e fundo pré-desenhado
+
+/* mesa em 3D (mesa3d.js). Se o aparelho não conseguir, fica o desenho antigo. */
+let M3 = null, m3wait = true;
+const P = (x, y, z) => M3 ? M3.project(x, y, z) : [x, y + HEAD];
 
 let high = 0;
 try { high = +localStorage.getItem('jogos-antigos-pinball-melhor') || 0; } catch (e) {}
@@ -74,6 +81,8 @@ const Snd = (() => {
     target() { tone(880, 0.12, 'square', 0.14, 660); noise(0.04, 0.15, 'highpass', 2500); },
     rollover() { tone(1318, 0.07, 'sine', 0.2); tone(1760, 0.07, 'sine', 0.14, null, 0.05); },
     bank() { arp([523, 659, 784, 1047, 1319], 0.07, 'triangle', 0.26); },
+    rampIn() { noise(0.45, 0.14, 'bandpass', 500, 1900); },
+    ramp(n) { arp([659, 784, 988, 1319].map(f => f * (1 + 0.06 * ((n || 1) - 1))), 0.06, 'triangle', 0.26); },
     hole() { tone(900, 0.45, 'sine', 0.3, 160); noise(0.3, 0.12, 'bandpass', 1500, 300); },
     eject() { noise(0.35, 0.3, 'bandpass', 300, 2600); tone(180, 0.3, 'sawtooth', 0.14, 800); },
     pull() { noise(0.03, 0.1, 'bandpass', 900); },
@@ -270,12 +279,19 @@ function buildBG() {
   for (let y = stp - th; y < dmdGrid.height; y += stp) dc.fillRect(0, y, dmdGrid.width, th);
 }
 
+/* se o aparelho não der conta, a mesa 3D perde um pouco de nitidez em vez de travar */
+let nit = 1, lentos = 0, medidos = 0;
+function ajusta3D() { if (M3) M3.resize(Math.round(canvas.width * nit), Math.round(canvas.height * nit)); }
+function medeRitmo(ms) {
+  if (!M3 || ms > 120) return; medidos++; if (ms > 24) lentos++;
+  if (medidos >= 90) { if (lentos > 45 && nit > 0.5) { nit = nit > 0.8 ? 0.75 : 0.5; if (nit < 0.6) M3.simples(); ajusta3D(); } medidos = lentos = 0; }
+}
 function resize() {
   const vw = innerWidth, vh = innerHeight - BARRA_H, s = Math.min(vw / CW, vh / CH);
   const cssW = Math.floor(CW * s), cssH = Math.floor(CH * s), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   canvas.style.width = cssW + 'px'; canvas.style.height = cssH + 'px';
   canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
-  K = canvas.width / CW; buildBG();
+  K = canvas.width / CW; buildBG(); ajusta3D();
 }
 addEventListener('resize', resize);
 
@@ -544,16 +560,45 @@ function drawHUD(c) {
 }
 
 function overlay(c, lines, sub) {
-  c.fillStyle = 'rgba(2,3,12,0.72)'; c.fillRect(0, HEAD, CW, 1000);
+  c.fillStyle = M3 ? 'rgba(2,3,12,0.58)' : 'rgba(2,3,12,0.72)'; c.fillRect(0, HEAD, CW, 1000);
   c.textAlign = 'center';
   lines.forEach((l, i) => {
     c.font = `bold ${l.s}px "Trebuchet MS",system-ui,sans-serif`; c.fillStyle = l.c; c.shadowColor = l.c; c.shadowBlur = l.glow ? 18 : 0;
-    c.fillText(l.t, 262, HEAD + l.y); c.shadowBlur = 0;
+    if (M3) { c.lineJoin = 'round'; c.lineWidth = Math.max(4, l.s * 0.14); c.strokeStyle = 'rgba(0,0,8,0.85)'; c.strokeText(l.t, CW / 2, HEAD + l.y); }
+    c.fillText(l.t, M3 ? CW / 2 : 262, HEAD + l.y); c.shadowBlur = 0;
   });
+}
+
+/* tudo que fica POR CIMA da mesa 3D: faíscas, pontos, raios, dica da mola */
+function drawOver3D(c) {
+  c.save(); c.beginPath(); c.rect(0, HEAD, CW, CH - HEAD); c.clip(); c.globalCompositeOperation = 'lighter';
+  if (g.state !== 'attract' && g.state !== 'over') for (const b of g.balls) {       // rastro da bola
+    if (b.cap || Math.hypot(b.vx, b.vy) < 700) continue; const tr = b.trail, z = (b.z || 0) + 13;
+    for (let i = 0; i < tr.length - 2; i += 2) { const k = i / tr.length, q = P(tr[i], tr[i + 1], z); c.fillStyle = `hsla(${g.multi ? 45 : 205},100%,70%,${0.04 + 0.14 * k})`; c.beginPath(); c.arc(q[0], q[1], 9 * (0.4 + 0.5 * k), 0, TAU); c.fill(); }
+  }
+  rings.forEach(r => { const k = 1 - r.life / r.max, q = P(r.x, r.y, 6), R = 10 + r.r1 * k; c.strokeStyle = `hsla(${r.hue},100%,65%,${1 - k})`; c.lineWidth = 4 * (1 - k) + 1; c.beginPath(); c.ellipse(q[0], q[1], R * 0.88, R * 0.72, 0, 0, TAU); c.stroke(); });
+  parts.forEach(p => { const k = p.life / p.max, q = P(p.x, p.y, 22); c.fillStyle = `hsla(${p.hue},100%,${60 + 30 * k}%,${k})`; c.beginPath(); c.arc(q[0], q[1], 2.4 * k + 0.6, 0, TAU); c.fill(); });
+  bolts.forEach(b => { c.globalAlpha = Math.min(1, b.life / 0.15); for (let i = 0; i < b.pts.length - 1; i++) { const u = P(b.pts[i][0], b.pts[i][1], 42), v = P(b.pts[i + 1][0], b.pts[i + 1][1], 42);
+    c.strokeStyle = 'rgba(120,200,255,0.8)'; c.lineWidth = 5; boltPath(c, u[0], u[1], v[0], v[1]); c.strokeStyle = '#fff'; c.lineWidth = 1.6; boltPath(c, u[0], u[1], v[0], v[1]); } c.globalAlpha = 1; });
+  c.globalCompositeOperation = 'source-over'; c.textAlign = 'center'; c.lineJoin = 'round';
+  pops.forEach(p => { const q = P(p.x, p.y, 30); c.globalAlpha = Math.min(1, p.life / 0.5); c.font = 'bold 22px "Trebuchet MS",system-ui,sans-serif'; c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,0.75)'; c.strokeText('+' + fmt(p.n), q[0], q[1]); c.fillStyle = '#fff2a0'; c.fillText('+' + fmt(p.n), q[0], q[1]); }); c.globalAlpha = 1;
+  if (g.state === 'ready' && g.pull < 0.05 && !paused) {
+    const a = P(522, 690, 30), b = P(522, 860, 30), k = 0.65 + 0.35 * Math.sin(g.time * 5); c.save(); c.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); c.rotate(-Math.PI / 2 + Math.atan2(b[0] - a[0], b[1] - a[1]) * -1);
+    c.globalAlpha = k; c.font = 'bold 17px "Trebuchet MS",system-ui,sans-serif'; c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,0.85)'; const tx = TOUCH ? '◀  SEGURE AQUI E SOLTE' : '◀  ESPAÇO: SEGURE E SOLTE'; c.strokeText(tx, 0, 5); c.fillStyle = '#ffe36a'; c.fillText(tx, 0, 5); c.restore();
+  }
+  if (g.pull > 0.02) { const a = P(536, 960, 30), hh = 170 * g.pull; c.fillStyle = 'rgba(0,0,0,0.55)'; c.fillRect(a[0] + 2, a[1] - 172, 12, 174); c.fillStyle = `hsl(${120 - 120 * g.pull},95%,55%)`; c.fillRect(a[0] + 4, a[1] - hh, 8, hh); }
+  c.restore();
 }
 
 function drawAll() {
   const c = ctx; c.setTransform(1, 0, 0, 1, 0, 0);
+  if (M3) {
+    const sh = (g.tilted && g.state === 'play' ? 4 : 0) + (shakeT > 0 ? shakeAmp * shakeT : 0);
+    M3.update(hueNow(), hueCool(), (Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
+    c.clearRect(0, 0, canvas.width, canvas.height); c.drawImage(bg, 0, 0, canvas.width, HEAD * K, 0, 0, canvas.width, HEAD * K);
+    c.setTransform(K, 0, 0, K, 0, 0); drawOver3D(c); drawFront(c); return;
+  }
+  if (m3wait) { c.fillStyle = '#04040a'; c.fillRect(0, 0, canvas.width, canvas.height); c.setTransform(K, 0, 0, K, 0, 0); c.textAlign = 'center'; c.font = 'bold 26px "Trebuchet MS",system-ui,sans-serif'; c.fillStyle = '#7de3ff'; c.fillText('PREPARANDO A MESA...', CW / 2, CH / 2); return; }
   c.drawImage(bg, 0, 0);
   c.setTransform(K, 0, 0, K, 0, 0);
   c.save(); c.translate(0, HEAD);
@@ -569,6 +614,9 @@ function drawAll() {
     c.strokeStyle = 'rgba(120,200,255,0.8)'; c.lineWidth = 5; c.shadowColor = '#5ad1ff'; c.shadowBlur = 16; boltPath(c, b.pts[i][0], b.pts[i][1], b.pts[i + 1][0], b.pts[i + 1][1]);
     c.shadowBlur = 0; c.strokeStyle = '#fff'; c.lineWidth = 1.6; boltPath(c, b.pts[i][0], b.pts[i][1], b.pts[i + 1][0], b.pts[i + 1][1]); } c.globalAlpha = 1; });
   c.restore();
+  drawFront(c);
+}
+function drawFront(c) {
   // aviso grande no meio da mesa
   banners.forEach(bn => {
     const k = Math.min(1, (bn.max - bn.life) / 0.25), sc = 0.5 + 0.5 * (1 - Math.pow(1 - k, 3)) + 0.04 * Math.sin(g.time * 8), al = Math.min(1, bn.life / 0.5);
@@ -615,6 +663,9 @@ function handleEvents() {
       case 'bumper': Snd.bumper(e.tag, e.lvl); spark(e.x, e.y, 10, [350, 25, 48, 190][e.lvl - 1], 220); ring(e.x, e.y, [350, 25, 48, 190][e.lvl - 1]); if (g.multi) { shakeT = 0.15; shakeAmp = 5; } break;
       case 'sling': Snd.sling(); spark(e.x, e.y, 8, 320, 200); ring(e.x, e.y, 320); break;
       case 'target': Snd.target(); spark(e.x, e.y, 8, 50, 160); ring(e.x, e.y, 50); break;
+      case 'rampIn': Snd.rampIn(); break;
+      case 'ramp': Snd.ramp(e.combo); spark(e.x, e.y, 14, e.tag ? 320 : 195, 220); break;
+      case 'rampOut': Snd.rollover(); break;
       case 'rollover': Snd.rollover(); break;
       case 'bank': Snd.bank(); spark(e.x, e.y, 24, 50, 300); ring(e.x, e.y, 50, true);
         lightning(bumpers.map(p => [p.x, p.y]).concat([[bumpers[0].x, bumpers[0].y]]), 0.45); break;
@@ -623,6 +674,7 @@ function handleEvents() {
       case 'pull': Snd.pull(); break;
       case 'launch': Snd.launch(e.p); for (let i = 0; i < 14; i++) parts.push({ x: 522 + (Math.random() - 0.5) * 16, y: 940, vx: 0, vy: 200 + Math.random() * 500, life: 0.35, max: 0.35, hue: 200 }); break;
       case 'drain': Snd.drain(); break;
+      case 'ballSave': Snd.start(); banner('BOLA SALVA!', 'jogue de novo', 130); break;
       case 'ballLost': Snd.ballLost(); spark(e.x, 985, 10, 10, 160); break;
       case 'bonus': setTimeout(() => Snd.bonus(), 450); break;
       case 'nudge': Snd.nudge(); break;
@@ -647,7 +699,7 @@ let last = performance.now();
 Barra.conectar({ pausar() { if (paused) paused = false; else if (g.state === 'play' || g.state === 'ready') paused = true; }, mudo() { Snd.init(); Snd.toggle(); }, sair() { if (g.state === 'play' || g.state === 'ready' && !paused) paused = true; if (!(g.state === 'play' || g.state === 'ready') || confirm('Sair do jogo e voltar ao menu?')) location.href = '../'; } });
 function frame(now) {
   Barra.atualiza(paused, Snd.muted);
-  let dt = (now - last) / 1000; last = now; if (dt > 0.05) dt = 0.05;
+  medeRitmo(now - last); let dt = (now - last) / 1000; last = now; if (dt > 0.05) dt = 0.05;
   readInput();
   if (!paused) g.update(dt);
   Snd.song(!paused && (g.state === 'play' || g.state === 'ready') ? 'mesa' : null, g.multi ? 1 : 0);
@@ -667,6 +719,10 @@ function frame(now) {
 resize();
 requestAnimationFrame(frame);
 canvas.focus();
+const sem3D = (e) => { if (!m3wait) return; m3wait = false; M3 = null; document.getElementById('gl').style.display = 'none'; console.warn('mesa 3D indisponível, usando o desenho simples', e); };
+import('./mesa3d.js').then(m => { if (!m3wait) return; const x = m.createMesa(document.getElementById('gl'), g, E); x.resize(canvas.width, canvas.height); M3 = x; m3wait = false; ajusta3D(); window.__pin.M3 = x; }).catch(sem3D);
+document.getElementById('gl').addEventListener('webglcontextlost', () => { M3 = null; document.getElementById('gl').style.display = 'none'; });
+setTimeout(() => sem3D('demorou demais'), 20000);
 </script>
 </body>
 </html>

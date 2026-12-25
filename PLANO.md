@@ -148,3 +148,10 @@ Busca automática por ~100 títulos (estrelas ≥ 10). Muitos resultados eram ru
 ## Trilhas sonoras originais (13/12/2026)
 - Pedido do Fabio: música de fundo "como no original" para ajudar a jogar. As músicas originais são protegidas e NÃO foram recriadas; foram compostas trilhas novas, sintetizadas no navegador (`musica.js`, compartilhado pelos 4 jogos): `sapo` (Frogger, acelera quando o tempo acaba), `agente` (Elevator, fica tensa com guarda por perto ou no escuro), `mesa` (Pinball, acelera na multibola), `comecome` (Pac-Man, groove baixinho junto da sirene, acelera com a pílula).
 - Testado: some sem erro de console, notas sendo agendadas no Frogger e no Elevator; testes dos 4 jogos seguem passando. NÃO testado: ouvido humano (volume/gosto), iPhone real.
+
+## Pinball v4 — mesa em 3D (24/12/2026)
+- Pedido do Fabio: tão detalhado quanto os pinballs da App Store. Disposição do Space Cadet, acabamento da foto Star Trek, arte própria.
+- `pinball/mesa3d.js` desenha a mesa com Three.js 0.188.0 (MIT, em `pinball/three/`, sem internet externa). `index.html` põe por cima placar, faíscas e avisos (`drawOver3D`) usando `M3.project`. Regras continuam só no `engine.js`.
+- Novidades de jogo: duas rampas (3.000 pontos x combo até 5), desafio das rampas, "bola salva" (cai em menos de 10 s, joga de novo, uma vez por bola).
+- Sem WebGL, volta ao desenho 2D antigo. Se o aparelho ficar lento, `medeRitmo` baixa a nitidez e depois tira as sombras.
+- Falta: testar em iPhone de verdade; ouvir os sons novos das rampas.

@@ -38,7 +38,7 @@ function playGame(seed, skill) {
       if (!isFinite(b.x) || !isFinite(b.y) || !isFinite(sp)) { st.nan++; break; }
       st.maxSpeed = Math.max(st.maxSpeed, sp);
       if (b.x < 0 || b.x > E.W || b.y < -20 || b.y > 1100) { st.outOfBounds++; if (st.outOfBounds === 1) st.firstOut = `${g.state} t=${g.time.toFixed(1)} x=${b.x.toFixed(0)} y=${b.y.toFixed(0)}`; }
-      if (g.state === 'play' && !b.cap && sp < 6 && b.x < E.LANE_X) anyStuck = true;
+      if (g.state === 'play' && !b.cap && !b.ramp && sp < 6 && b.x < E.LANE_X) anyStuck = true;
       st.minY = Math.min(st.minY, b.y);
     }
     if (st.nan) break;
