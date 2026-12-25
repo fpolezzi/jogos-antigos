@@ -155,3 +155,4 @@ Busca automática por ~100 títulos (estrelas ≥ 10). Muitos resultados eram ru
 - Novidades de jogo: duas rampas (3.000 pontos x combo até 5), desafio das rampas, "bola salva" (cai em menos de 10 s, joga de novo, uma vez por bola).
 - Sem WebGL, volta ao desenho 2D antigo. Se o aparelho ficar lento, `medeRitmo` baixa a nitidez e depois tira as sombras.
 - Falta: testar em iPhone de verdade; ouvir os sons novos das rampas.
+- Botões do celular (pedido do Fabio, 24/12/2026): ESQUERDA, LANÇAR e DIREITA fora da mesa (`#pes`), para o dedo não tapar o jogo; deitado, ficam nas laterais.

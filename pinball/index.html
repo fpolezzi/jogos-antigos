@@ -14,10 +14,25 @@
   canvas{display:block;touch-action:none;outline:none}
   #gl{position:absolute;left:0;top:0;width:100%;height:100%}
   #c{position:relative}
+  /* botões do celular: ficam FORA da mesa, para o dedo não tapar o jogo */
+  #pes{display:none}
+  .toque body{align-items:flex-start}
+  .toque #pes{display:flex;position:fixed;left:0;right:0;bottom:0;height:88px;gap:8px;padding:6px 8px max(8px,env(safe-area-inset-bottom));box-sizing:border-box;background:#0b1024;border-top:1px solid #26345f;z-index:9;touch-action:none}
+  #pes button{flex:1.35 1 0;border:0;border-radius:16px;background:#c4232a;color:#fff;font:bold 17px "Trebuchet MS",system-ui,sans-serif;touch-action:none;box-shadow:inset 0 -5px 0 rgba(0,0,0,.3);padding:0}
+  #pes button b{display:block;font-size:28px;line-height:28px}
+  #pes #bL{flex:1 1 0;background:#33406e;color:#c3cbe6}
+  #pes #bL.vez{background:#ffd23c;color:#1a1200}
+  #pes button.ap,#pes #bL.ap{filter:brightness(1.35);box-shadow:none}
+  @media (orientation:landscape){
+    .toque #pes{height:0;padding:0;border:0;background:none}
+    .toque #pes button{position:fixed;bottom:12px;width:22vw;height:42vh}
+    .toque #bE{left:12px}.toque #bD{right:12px}.toque #pes #bL{right:12px;bottom:calc(42vh + 24px);height:24vh}
+  }
 </style>
 </head>
 <body>
 <div id="palco"><canvas id="gl"></canvas><canvas id="c" tabindex="0"></canvas></div>
+<div id="pes"><button id="bE" type="button" tabindex="-1"><b>◀</b>ESQUERDA</button><button id="bL" type="button" tabindex="-1"><b>▲</b>LANÇAR</button><button id="bD" type="button" tabindex="-1"><b>▶</b>DIREITA</button></div>
 <script src="../barra.js"></script>
 <script src="../musica.js"></script>
 <script src="engine.js"></script>
@@ -132,6 +147,21 @@ canvas.addEventListener('pointermove', (e) => { if (ptrs.has(e.pointerId)) ptrs.
 const up = (e) => { ptrs.delete(e.pointerId); };
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+if (TOUCH) document.documentElement.classList.add('toque');
+const bLanca = document.getElementById('bL');
+[['bE', 'l'], ['bL', 'p'], ['bD', 'r']].forEach(([id, z]) => {
+  const b = document.getElementById(id), solta = (e) => { Snd.init(); ptrs.delete(e.pointerId); b.classList.remove('ap'); };
+  b.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); Snd.init(); b.classList.add('ap');
+    if (paused) { paused = false; return; }
+    if (startIfNeeded()) return;
+    ptrs.set(e.pointerId, z); try { b.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  b.addEventListener('pointerup', solta); b.addEventListener('pointercancel', solta);
+  b.addEventListener('contextmenu', (e) => e.preventDefault());
+  b.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+});
 
 const KEYMAP = { ArrowLeft: 'l', KeyZ: 'l', KeyA: 'l', ShiftLeft: 'l', ArrowRight: 'r', Slash: 'r', KeyL: 'r', KeyM: 'r', ShiftRight: 'r', Space: 'p', ArrowDown: 'p', Enter: 'p' };
 addEventListener('keydown', (e) => {
@@ -287,7 +317,8 @@ function medeRitmo(ms) {
   if (medidos >= 90) { if (lentos > 45 && nit > 0.5) { nit = nit > 0.8 ? 0.75 : 0.5; if (nit < 0.6) M3.simples(); ajusta3D(); } medidos = lentos = 0; }
 }
 function resize() {
-  const vw = innerWidth, vh = innerHeight - BARRA_H, s = Math.min(vw / CW, vh / CH);
+  // no celular em pé, a plaquinha de baixo da mesa fica escondida atrás dos botões, para a mesa perder menos tamanho
+  const pes = TOUCH && innerHeight > innerWidth, vw = innerWidth, vh = pes ? (innerHeight - BARRA_H - document.getElementById('pes').offsetHeight) / 0.93 : innerHeight - BARRA_H, s = Math.min(vw / CW, vh / CH);
   const cssW = Math.floor(CW * s), cssH = Math.floor(CH * s), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   canvas.style.width = cssW + 'px'; canvas.style.height = cssH + 'px';
   canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
@@ -584,7 +615,7 @@ function drawOver3D(c) {
   pops.forEach(p => { const q = P(p.x, p.y, 30); c.globalAlpha = Math.min(1, p.life / 0.5); c.font = 'bold 22px "Trebuchet MS",system-ui,sans-serif'; c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,0.75)'; c.strokeText('+' + fmt(p.n), q[0], q[1]); c.fillStyle = '#fff2a0'; c.fillText('+' + fmt(p.n), q[0], q[1]); }); c.globalAlpha = 1;
   if (g.state === 'ready' && g.pull < 0.05 && !paused) {
     const a = P(522, 690, 30), b = P(522, 860, 30), k = 0.65 + 0.35 * Math.sin(g.time * 5); c.save(); c.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); c.rotate(-Math.PI / 2 + Math.atan2(b[0] - a[0], b[1] - a[1]) * -1);
-    c.globalAlpha = k; c.font = 'bold 17px "Trebuchet MS",system-ui,sans-serif'; c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,0.85)'; const tx = TOUCH ? '◀  SEGURE AQUI E SOLTE' : '◀  ESPAÇO: SEGURE E SOLTE'; c.strokeText(tx, 0, 5); c.fillStyle = '#ffe36a'; c.fillText(tx, 0, 5); c.restore();
+    c.globalAlpha = k; c.font = 'bold 17px "Trebuchet MS",system-ui,sans-serif'; c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,0.85)'; const tx = TOUCH ? 'SEGURE LANÇAR E SOLTE' : '◀  ESPAÇO: SEGURE E SOLTE'; c.strokeText(tx, 0, 5); c.fillStyle = '#ffe36a'; c.fillText(tx, 0, 5); c.restore();
   }
   if (g.pull > 0.02) { const a = P(536, 960, 30), hh = 170 * g.pull; c.fillStyle = 'rgba(0,0,0,0.55)'; c.fillRect(a[0] + 2, a[1] - 172, 12, 174); c.fillStyle = `hsl(${120 - 120 * g.pull},95%,55%)`; c.fillRect(a[0] + 4, a[1] - hh, 8, hh); }
   c.restore();
@@ -633,8 +664,8 @@ function drawFront(c) {
       { t: 'PINBALL', s: 76, c: '#7de3ff', y: 270, glow: 1 }, { t: 'ESPACIAL', s: 76, c: '#ff6ec7', y: 350, glow: 1 },
       { t: 'TOQUE NA TELA PARA JOGAR', s: 24, c: '#ffe36a', y: 470, glow: 1 },
       ...(TOUCH ? [
-        { t: 'Toque na metade ESQUERDA ou DIREITA', s: 20, c: '#cfe8ff', y: 556 }, { t: 'da tela para mexer as pás', s: 20, c: '#cfe8ff', y: 584 },
-        { t: 'Para lançar: segure embaixo à direita e solte', s: 20, c: '#ffe36a', y: 640 }
+        { t: 'Botões ESQUERDA e DIREITA mexem as pás', s: 20, c: '#cfe8ff', y: 556 },
+        { t: 'Para jogar a bola: segure LANÇAR e solte', s: 20, c: '#ffe36a', y: 600 }
       ] : [
         { t: 'Setas ← → mexem as pás', s: 20, c: '#cfe8ff', y: 556 },
         { t: 'Espaço: segure e solte para lançar a bola', s: 20, c: '#ffe36a', y: 600 },
@@ -701,6 +732,7 @@ function frame(now) {
   Barra.atualiza(paused, Snd.muted);
   medeRitmo(now - last); let dt = (now - last) / 1000; last = now; if (dt > 0.05) dt = 0.05;
   readInput();
+  if (TOUCH) bLanca.classList.toggle('vez', g.state === 'ready' || g.state === 'play' && g.balls.some(b => b.x > E.LANE_X && b.y > 900 && Math.hypot(b.vx, b.vy) < 60));
   if (!paused) g.update(dt);
   Snd.song(!paused && (g.state === 'play' || g.state === 'ready') ? 'mesa' : null, g.multi ? 1 : 0);
   handleEvents();

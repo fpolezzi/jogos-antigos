@@ -201,7 +201,7 @@
       g.lanes = [false, false, false]; g.tgt = [false, false, false, false, false, false];
       g.T.holes.forEach(h => { h.n = 0; h.cd = 0; });
       g.level = 1; g.mission = makeMission(1); g.multi = false; g.armed = false; g.armHits = 0; g.jackpots = 0; g.rampCombo = 0; g.rampT = -99; applyLevel();
-      g.lastBall = null; resetBalls(); say('SEGURE A MOLA E SOLTE', 4); emit('start');
+      g.lastBall = null; resetBalls(); say('SEGURE E SOLTE PARA LANÇAR', 4); emit('start');
     };
 
     function arm(why) {
