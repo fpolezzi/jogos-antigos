@@ -52,6 +52,9 @@
     // canaleta de entrada (inlane): trilho que termina na "tampa" do pivô do flipper (sem degrau)
     segM(62, 730, 62, 790, { e: 0.4 });
     segM(62, 790, 166, 888, { e: 0.35 });
+    // barreirinha na entrada dos corredores laterais: joga a bola de volta; só passa a que vem certeira no vão
+    segM(20, 660, 54, 700, { kind: 'guard', e: 0.35 });
+    segM(54, 700, 20, 712, { kind: 'guard', e: 0.35 });
     // estilingues (kickers): face ativa + lados de borracha
     segM(100, 672, 150, 800, { kind: 'sling', tag: 0, tagM: 1, e: 0.5 });
     segM(100, 672, 100, 760, { kind: 'rubber', e: 0.6 });

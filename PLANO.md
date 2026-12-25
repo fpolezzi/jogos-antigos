@@ -156,3 +156,4 @@ Busca automática por ~100 títulos (estrelas ≥ 10). Muitos resultados eram ru
 - Sem WebGL, volta ao desenho 2D antigo. Se o aparelho ficar lento, `medeRitmo` baixa a nitidez e depois tira as sombras.
 - Falta: testar em iPhone de verdade; ouvir os sons novos das rampas.
 - Botões do celular (pedido do Fabio, 24/12/2026): ESQUERDA, LANÇAR e DIREITA fora da mesa (`#pes`), para o dedo não tapar o jogo; deitado, ficam nas laterais.
+- Barreirinhas nos corredores laterais (pedido do Fabio, 24/12/2026; segmentos `guard`): perdas pelos lados no robô caíram de 3,8 para 0,5 por minuto. Pendência: o desenho 2D de reserva (sem WebGL) ainda não mostra as barreirinhas nem as rampas.
